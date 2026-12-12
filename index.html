@@ -174,8 +174,20 @@
     border:1px dashed #dbe3ee;border-radius:14px;padding:44px 20px;background:rgba(255,255,255,.6);
   }
 
-  .foot{margin-top:34px;font-size:12.5px;line-height:1.9;color:var(--ink-3);}
-  .foot strong{color:var(--ink-2);font-weight:600;}
+
+  .logs{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);}
+  .logs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+  .logs-head h3{margin:0;font-size:16px;}
+  .logs-actions{display:flex;gap:8px;}
+  .log-list{display:flex;flex-direction:column;gap:8px;}
+  .log-line{
+    background:#fff;border:1px solid rgba(226,232,240,.95);border-radius:11px;
+    padding:11px 14px;font-size:12.5px;line-height:1.75;color:var(--ink-2);
+    word-break:break-word;
+  }
+  .log-line strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;}
+  .log-where{color:var(--ink-3);}
+  .log-empty{text-align:center;color:var(--ink-3);font-size:13.5px;border:1px dashed #dbe3ee;border-radius:12px;padding:26px 16px;}
 
   .toast{
     position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);
@@ -251,7 +263,6 @@
       </div>
     </div>
 
-    <p class="foot" id="footNote">Reports are stored in this browser only.</p>
   </section>
 
   <section id="viewAdmin" class="hidden">
@@ -262,6 +273,18 @@
     <div id="list"></div>
     <div id="emptyState" class="empty hidden">暂时没有待处理的报告</div>
     <p class="foot">点「已处理」会把这条报告从后台删掉，删掉之后找不回来。</p>
+
+    <div class="logs">
+      <div class="logs-head">
+        <h3>操作日志</h3>
+        <div class="logs-actions">
+          <button id="logRefresh" class="ghost" type="button">刷新日志</button>
+          <button id="logDownload" class="ghost" type="button">下载日志</button>
+        </div>
+      </div>
+      <div id="logList" class="log-list"></div>
+      <div id="logEmpty" class="log-empty hidden">还没有处理记录</div>
+    </div>
   </section>
 
 </main>
@@ -272,6 +295,7 @@
 (function () {
   var ADMIN_KEY = 'admin-TYF2015';
   var LS_KEY = 'tyf_problem_reports_v1';
+  var LS_LOG_KEY = 'tyf_problem_logs_v1';
   var MAX_LEN = 500;
   var MAX_NAME = 20;
 
@@ -286,7 +310,7 @@
     key: 'sb_publishable_OMIrbkAtYS0QyjYxlry4IA_ILHoZUy0'
   };
 
-  var state = { mode: 'local', view: 'submit', reports: [], busy: false };
+  var state = { mode: 'local', view: 'submit', reports: [], logs: [], busy: false };
 
   var el = {
     brandText: document.getElementById('brandText'),
@@ -305,11 +329,14 @@
     okPanel: document.getElementById('okPanel'),
     okNo: document.getElementById('okNo'),
     againBtn: document.getElementById('againBtn'),
-    footNote: document.getElementById('footNote'),
     pendingCount: document.getElementById('pendingCount'),
     refreshBtn: document.getElementById('refreshBtn'),
     list: document.getElementById('list'),
     emptyState: document.getElementById('emptyState'),
+    logList: document.getElementById('logList'),
+    logEmpty: document.getElementById('logEmpty'),
+    logRefresh: document.getElementById('logRefresh'),
+    logDownload: document.getElementById('logDownload'),
     toast: document.getElementById('toast')
   };
 
@@ -321,6 +348,7 @@
   }
 
   function pad(n) { return String(n).padStart(4, '0'); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
 
   function fmtTime(iso) {
     var d = new Date(iso);
@@ -335,17 +363,14 @@
     if (state.mode === 'cloud') {
       el.badge.className = 'badge cloud';
       el.modeText.textContent = admin ? '云端共享' : 'Cloud sync';
-      el.footNote.innerHTML = 'Reports live in a shared cloud database, so every report sent through this page shows up on the desk.';
       return;
     }
     if (state.mode === 'server') {
       el.badge.className = 'badge server';
       el.modeText.textContent = admin ? '共享模式' : 'Shared';
-      el.footNote.innerHTML = 'Reports are stored in <strong>reports.json</strong> on this server, so anyone who opens the same address is writing to the same list.';
     } else {
       el.badge.className = 'badge local';
       el.modeText.textContent = admin ? '本机模式' : 'Local only';
-      el.footNote.innerHTML = 'No database is connected, so reports are kept in <strong>this browser</strong> only. Connect the cloud database to share them.';
     }
   }
 
@@ -376,9 +401,15 @@
       headers: headers,
       body: o.body
     }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!r.ok) {
+        return r.text().then(function (t) {
+          throw new Error('HTTP ' + r.status + ' ' + t.slice(0, 120));
+        });
+      }
       if (r.status === 204) return null;
-      return r.json();
+      return r.text().then(function (t) {
+        return t ? JSON.parse(t) : null;
+      });
     });
   }
 
@@ -418,7 +449,7 @@
 
   function loadReports() {
     if (state.mode === 'cloud') {
-      return cloudFetch('reports?select=id,no,name,content,time&order=time.desc').then(function (list) {
+      return cloudFetch('reports?select=id,no,project,name,content,time&order=time.desc').then(function (list) {
         state.reports = Array.isArray(list) ? list : [];
       });
     }
@@ -478,6 +509,122 @@
     return Promise.resolve();
   }
 
+  function deviceLabel() {
+    var ua = navigator.userAgent;
+    var os = '未知系统';
+    if (/Windows NT 1[01]/.test(ua)) os = 'Windows 10/11';
+    else if (/Windows/.test(ua)) os = 'Windows';
+    else if (/Android/.test(ua)) os = 'Android';
+    else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS';
+    else if (/Mac OS X/.test(ua)) os = 'macOS';
+    else if (/Linux/.test(ua)) os = 'Linux';
+    var br = '未知浏览器';
+    if (/Edg\//.test(ua)) br = 'Edge';
+    else if (/OPR\//.test(ua)) br = 'Opera';
+    else if (/Firefox\//.test(ua)) br = 'Firefox';
+    else if (/Chrome\//.test(ua)) br = 'Chrome';
+    else if (/Safari\//.test(ua)) br = 'Safari';
+    return br + ' · ' + os;
+  }
+
+  function siteLabel() {
+    return location.host + location.pathname;
+  }
+
+  function localLogRead() {
+    try {
+      var raw = localStorage.getItem(LS_LOG_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+
+  function localLogWrite(list) {
+    try { localStorage.setItem(LS_LOG_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function writeLog(it) {
+    var entry = {
+      action: 'handled',
+      no: it.no || 0,
+      project: it.project || 'other',
+      name: it.name || '匿名',
+      content: String(it.content || '').slice(0, 200),
+      site: siteLabel(),
+      device: deviceLabel()
+    };
+    if (state.mode === 'cloud') {
+      return cloudFetch('report_logs', {
+        method: 'POST',
+        headers: { 'Prefer': 'return=representation' },
+        body: JSON.stringify(entry)
+      });
+    }
+    entry.id = 'l' + Date.now() + Math.floor(Math.random() * 1000);
+    entry.time = new Date().toISOString();
+    var list = localLogRead();
+    list.unshift(entry);
+    localLogWrite(list.slice(0, 300));
+    return Promise.resolve();
+  }
+
+  function loadLogs() {
+    if (state.mode === 'cloud') {
+      return cloudFetch('report_logs?select=id,time,action,no,project,name,content,site,device&order=time.desc&limit=200').then(function (list) {
+        return Array.isArray(list) ? list : [];
+      });
+    }
+    return Promise.resolve(localLogRead());
+  }
+
+  function renderLogs(list) {
+    state.logs = Array.isArray(list) ? list : [];
+    el.logList.textContent = '';
+    el.logEmpty.classList.toggle('hidden', state.logs.length > 0);
+    state.logs.forEach(function (it) {
+      var line = document.createElement('div');
+      line.className = 'log-line';
+
+      var when = document.createElement('strong');
+      when.textContent = fmtTime(it.time);
+      line.appendChild(when);
+
+      line.appendChild(document.createTextNode(' · 报告 #' + pad(it.no || 0) + ' · ' + (PROJ_LABEL[it.project] || '其他') + (it.name ? ' · ' + it.name : '')));
+
+      var where = document.createElement('span');
+      where.className = 'log-where';
+      where.textContent = ' · 位置 ' + (it.site || '—') + (it.device ? ' · ' + it.device : '');
+      line.appendChild(where);
+
+      if (it.content) {
+        var c = document.createElement('div');
+        c.className = 'log-where';
+        c.textContent = '内容：' + it.content;
+        line.appendChild(c);
+      }
+
+      el.logList.appendChild(line);
+    });
+  }
+
+  function logText() {
+    var off = -new Date().getTimezoneOffset() / 60;
+    var tz = 'UTC' + (off >= 0 ? '+' : '') + off;
+    var out = ['问题报告 · 处理日志（本地时间 ' + tz + '）', '导出时间：' + fmtTime(new Date().toISOString()), ''];
+    (state.logs || []).forEach(function (it) {
+      out.push([
+        fmtTime(it.time),
+        '报告 #' + pad(it.no || 0),
+        PROJ_LABEL[it.project] || '其他',
+        it.name || '匿名',
+        '位置 ' + (it.site || '—'),
+        it.device || ''
+      ].join('  |  '));
+      if (it.content) out.push('    内容：' + it.content);
+    });
+    out.push('');
+    return out.join('\n');
+  }
+
   function enterAdmin() {
     state.view = 'admin';
     el.viewSubmit.classList.add('hidden');
@@ -492,6 +639,9 @@
     loadReports().then(renderList).catch(function () {
       toast('读取失败，请点刷新重试');
       renderList();
+    });
+    loadLogs().then(renderLogs).catch(function () {
+      renderLogs([]);
     });
     window.scrollTo(0, 0);
   }
@@ -566,6 +716,11 @@
           state.reports = state.reports.filter(function (x) { return x.id !== it.id; });
           renderList();
           toast('已处理，报告 #' + pad(it.no || 0) + ' 已移除');
+          writeLog(it).then(function () {
+            return loadLogs();
+          }).then(renderLogs).catch(function () {
+            toast('已处理，但日志没写进云端');
+          });
         }).catch(function () {
           btn.disabled = false;
           btn.textContent = '已处理';
@@ -645,6 +800,28 @@
     }).then(function () {
       el.refreshBtn.disabled = false;
     });
+    loadLogs().then(renderLogs).catch(function () {});
+  });
+
+  el.logRefresh.addEventListener('click', function () {
+    el.logRefresh.disabled = true;
+    loadLogs().then(renderLogs).catch(function () {
+      toast('日志读取失败');
+    }).then(function () {
+      el.logRefresh.disabled = false;
+    });
+  });
+
+  el.logDownload.addEventListener('click', function () {
+    var blob = new Blob([logText()], { type: 'text/plain;charset=utf-8' });
+    var d = new Date();
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'report-log-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
 
   detectMode().then(function () {
