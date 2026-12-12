@@ -199,7 +199,46 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0);}
 
+  .adminlink{
+    display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:10px;
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);
+    font-size:12.5px;font-weight:600;letter-spacing:.1px;
+    transition:border-color .16s,color .16s,box-shadow .16s,transform .12s;
+  }
+  .adminlink svg{width:13px;height:13px;}
+  .adminlink:hover{border-color:#c7d2fe;color:var(--accent);box-shadow:0 8px 18px -14px rgba(79,70,229,.9);}
+  .adminlink:active{transform:translateY(1px);}
+
+  .auth-wrap{display:flex;justify-content:center;padding:6px 0 50px;}
+  .auth-card{
+    width:100%;max-width:418px;background:#fff;border:1px solid rgba(226,232,240,.95);
+    border-radius:22px;padding:34px 32px 28px;text-align:center;
+    box-shadow:0 30px 70px -46px rgba(15,23,42,.6), 0 2px 10px -6px rgba(15,23,42,.08);
+  }
+  .auth-icon{
+    width:56px;height:56px;margin:0 auto 16px;border-radius:17px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(150deg,#eef2ff,#e0e7ff);color:var(--accent);
+    box-shadow:inset 0 1px 0 #fff, 0 10px 22px -16px rgba(79,70,229,.9);
+  }
+  .auth-icon svg{width:24px;height:24px;}
+  .auth-title{margin:0 0 7px;font-size:21px;letter-spacing:-.3px;}
+  .auth-sub{margin:0 0 24px;font-size:13px;color:var(--ink-3);line-height:1.6;}
+  .auth-field{display:block;text-align:left;margin-bottom:14px;}
+  .auth-field .field-label{display:block;margin-bottom:7px;}
+  .auth-field input{
+    width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;font-size:14px;color:var(--ink);
+    transition:border-color .16s,box-shadow .16s;
+  }
+  .auth-field input:focus{outline:none;border-color:#c7d2fe;box-shadow:0 0 0 4px rgba(79,70,229,.12);}
+  .auth-submit{width:100%;margin-top:6px;padding:13px 20px;font-size:15px;}
+  .auth-err{margin:12px 0 0;min-height:18px;text-align:left;font-size:12.5px;}
+  .auth-note{margin:20px 0 0;font-size:11.5px;color:#a8b3c4;line-height:1.6;}
+
   @media (max-width:560px){
+    .auth-card{padding:26px 20px 22px;border-radius:18px;}
+    .adminlink{padding:7px 10px;font-size:12px;}
     h1{font-size:25px;}
     main{padding:24px 16px 64px;}
     .card{padding:18px;}
@@ -217,6 +256,13 @@
   </div>
   <div class="top-right">
     <span id="modeBadge" class="badge"><span class="pip"></span><span id="modeText">Connecting</span></span>
+    <button id="adminLink" class="adminlink" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="10" width="16" height="10" rx="2.4"></rect>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+      </svg>
+      管理员登录
+    </button>
     <button id="backBtn" class="ghost hidden" type="button">返回提交</button>
   </div>
 </header>
@@ -266,23 +312,32 @@
   </section>
 
   <section id="viewLogin" class="hidden">
-    <h1>Admin sign in</h1>
-    <p class="sub">Only the site owner can open the desk. Sign in with the admin account, not with a code inside this page.</p>
-    <form id="loginForm" class="card" novalidate>
-      <label for="email">
-        <span class="field-label">Email</span>
-        <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
-      </label>
-      <label for="password">
-        <span class="field-label">Password</span>
-        <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
-      </label>
-      <div class="row">
-        <span class="counter"></span>
-        <button id="loginBtn" class="primary" type="submit">Sign in</button>
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div class="auth-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="10" rx="2.4"></rect>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            <circle cx="12" cy="15" r="1.2"></circle>
+          </svg>
+        </div>
+        <h1 class="auth-title">管理员登录</h1>
+        <p class="auth-sub">Site owner only. Sign in with the admin account.</p>
+        <form id="loginForm" novalidate>
+          <label class="auth-field" for="email">
+            <span class="field-label">邮箱</span>
+            <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
+          </label>
+          <label class="auth-field" for="password">
+            <span class="field-label">密码</span>
+            <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+          </label>
+          <button id="loginBtn" class="primary auth-submit" type="submit">登录</button>
+          <p id="loginErr" class="err auth-err" role="alert"></p>
+        </form>
+        <p class="auth-note">只有站点所有者持有账号，其他人无法进入后台。</p>
       </div>
-      <p id="loginErr" class="err" role="alert"></p>
-    </form>
+    </div>
   </section>
 
   <section id="viewAdmin" class="hidden">
@@ -341,6 +396,7 @@
     badge: document.getElementById('modeBadge'),
     modeText: document.getElementById('modeText'),
     backBtn: document.getElementById('backBtn'),
+    adminLink: document.getElementById('adminLink'),
     viewSubmit: document.getElementById('viewSubmit'),
     viewLogin: document.getElementById('viewLogin'),
     viewAdmin: document.getElementById('viewAdmin'),
@@ -760,6 +816,7 @@
     el.viewSubmit.classList.add('hidden');
     el.viewLogin.classList.add('hidden');
     el.viewAdmin.classList.remove('hidden');
+    el.adminLink.classList.add('hidden');
     el.whoami.textContent = state.email ? state.email : '';
     el.backBtn.classList.remove('hidden');
     el.brandText.textContent = '问题报告';
@@ -783,6 +840,7 @@
     el.viewAdmin.classList.add('hidden');
     el.viewLogin.classList.add('hidden');
     el.viewSubmit.classList.remove('hidden');
+    el.adminLink.classList.remove('hidden');
     el.backBtn.classList.add('hidden');
     el.okPanel.classList.add('hidden');
     el.form.classList.remove('hidden');
@@ -799,6 +857,7 @@
     el.viewSubmit.classList.add('hidden');
     el.viewAdmin.classList.add('hidden');
     el.viewLogin.classList.remove('hidden');
+    el.adminLink.classList.add('hidden');
     el.backBtn.classList.remove('hidden');
     el.brandText.textContent = 'Problem Reports';
     el.loginErr.textContent = '';
@@ -966,24 +1025,12 @@
     });
   });
 
-  var brandHits = 0;
-  var brandTimer = null;
-  el.brandText.addEventListener('click', function () {
-    brandHits++;
-    clearTimeout(brandTimer);
-    brandTimer = setTimeout(function () { brandHits = 0; }, 1200);
-    if (brandHits < 3) return;
-    brandHits = 0;
-    if (state.view !== 'submit') return;
-    if (state.mode === 'cloud') {
-      if (state.token) {
-        enterAdmin();
-        return;
-      }
-      showLogin();
+  el.adminLink.addEventListener('click', function () {
+    if (state.token) {
+      enterAdmin();
       return;
     }
-    enterAdmin();
+    showLogin();
   });
 
   el.refreshBtn.addEventListener('click', function () {
