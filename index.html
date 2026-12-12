@@ -261,7 +261,7 @@
         <rect x="4" y="10" width="16" height="10" rx="2.4"></rect>
         <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
       </svg>
-      管理员登录
+      Admin sign in
     </button>
     <button id="backBtn" class="ghost hidden" type="button">返回提交</button>
   </div>
@@ -321,21 +321,21 @@
             <circle cx="12" cy="15" r="1.2"></circle>
           </svg>
         </div>
-        <h1 class="auth-title">管理员登录</h1>
-        <p class="auth-sub">Site owner only. Sign in with the admin account.</p>
+        <h1 class="auth-title">Admin sign in</h1>
+        <p class="auth-sub">Site owner only. Use the admin account to open the desk.</p>
         <form id="loginForm" novalidate>
           <label class="auth-field" for="email">
-            <span class="field-label">邮箱</span>
+            <span class="field-label">Email</span>
             <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
           </label>
           <label class="auth-field" for="password">
-            <span class="field-label">密码</span>
+            <span class="field-label">Password</span>
             <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
           </label>
-          <button id="loginBtn" class="primary auth-submit" type="submit">登录</button>
+          <button id="loginBtn" class="primary auth-submit" type="submit">Sign in</button>
           <p id="loginErr" class="err auth-err" role="alert"></p>
         </form>
-        <p class="auth-note">只有站点所有者持有账号，其他人无法进入后台。</p>
+        <p class="auth-note">Only the site owner holds an account. Anyone else sees nothing behind this page.</p>
       </div>
     </div>
   </section>
