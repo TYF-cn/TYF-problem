@@ -265,10 +265,34 @@
 
   </section>
 
+  <section id="viewLogin" class="hidden">
+    <h1>Admin sign in</h1>
+    <p class="sub">Only the site owner can open the desk. Sign in with the admin account, not with a code inside this page.</p>
+    <form id="loginForm" class="card" novalidate>
+      <label for="email">
+        <span class="field-label">Email</span>
+        <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
+      </label>
+      <label for="password">
+        <span class="field-label">Password</span>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+      </label>
+      <div class="row">
+        <span class="counter"></span>
+        <button id="loginBtn" class="primary" type="submit">Sign in</button>
+      </div>
+      <p id="loginErr" class="err" role="alert"></p>
+    </form>
+  </section>
+
   <section id="viewAdmin" class="hidden">
     <div class="adminhead">
       <h2>后台 · 待处理 <span id="pendingCount" class="num">0</span> 条</h2>
-      <button id="refreshBtn" class="ghost" type="button">刷新</button>
+      <div class="logs-actions">
+        <span id="whoami" class="log-where"></span>
+        <button id="refreshBtn" class="ghost" type="button">刷新</button>
+        <button id="logoutBtn" class="ghost" type="button">退出登录</button>
+      </div>
     </div>
     <div id="list"></div>
     <div id="emptyState" class="empty hidden">暂时没有待处理的报告</div>
@@ -293,7 +317,7 @@
 
 <script>
 (function () {
-  var ADMIN_KEY = 'admin-TYF2015';
+  var SESSION_KEY = 'tyf_admin_session';
   var LS_KEY = 'tyf_problem_reports_v1';
   var LS_LOG_KEY = 'tyf_problem_logs_v1';
   var MAX_LEN = 500;
@@ -310,7 +334,7 @@
     key: 'sb_publishable_OMIrbkAtYS0QyjYxlry4IA_ILHoZUy0'
   };
 
-  var state = { mode: 'local', view: 'submit', reports: [], logs: [], busy: false };
+  var state = { mode: 'local', view: 'submit', reports: [], logs: [], busy: false, token: '', refreshToken: '', exp: 0, email: '' };
 
   var el = {
     brandText: document.getElementById('brandText'),
@@ -318,7 +342,15 @@
     modeText: document.getElementById('modeText'),
     backBtn: document.getElementById('backBtn'),
     viewSubmit: document.getElementById('viewSubmit'),
+    viewLogin: document.getElementById('viewLogin'),
     viewAdmin: document.getElementById('viewAdmin'),
+    loginForm: document.getElementById('loginForm'),
+    email: document.getElementById('email'),
+    password: document.getElementById('password'),
+    loginBtn: document.getElementById('loginBtn'),
+    loginErr: document.getElementById('loginErr'),
+    whoami: document.getElementById('whoami'),
+    logoutBtn: document.getElementById('logoutBtn'),
     form: document.getElementById('form'),
     name: document.getElementById('name'),
     project: document.getElementById('project'),
@@ -413,6 +445,105 @@
     });
   }
 
+  function authHeaders() {
+    return { 'apikey': CLOUD.key, 'Content-Type': 'application/json' };
+  }
+
+  function saveSession(d) {
+    state.token = d.access_token || '';
+    state.refreshToken = d.refresh_token || '';
+    state.exp = Date.now() + (d.expires_in || 3600) * 1000;
+    state.email = (d.user && d.user.email) || state.email || '';
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        t: state.token, r: state.refreshToken, e: state.exp, m: state.email
+      }));
+    } catch (e) {}
+  }
+
+  function loadSession() {
+    try {
+      var raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return false;
+      var o = JSON.parse(raw);
+      state.token = o.t || '';
+      state.refreshToken = o.r || '';
+      state.exp = o.e || 0;
+      state.email = o.m || '';
+      return !!state.token;
+    } catch (e) { return false; }
+  }
+
+  function clearSession() {
+    state.token = '';
+    state.refreshToken = '';
+    state.exp = 0;
+    state.email = '';
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function authLogin(email, pass) {
+    return fetch(CLOUD.url.replace(/\/+$/, '') + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ email: email, password: pass })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) {
+          var msg = (d && (d.error_description || d.msg || d.message)) || ('HTTP ' + r.status);
+          throw new Error(msg);
+        }
+        saveSession(d || {});
+        return d;
+      });
+    });
+  }
+
+  function authRefresh() {
+    if (!state.refreshToken) return Promise.reject(new Error('no session'));
+    return fetch(CLOUD.url.replace(/\/+$/, '') + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ refresh_token: state.refreshToken })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('refresh failed');
+      return r.json();
+    }).then(function (d) {
+      saveSession(d);
+      return d;
+    });
+  }
+
+  function adminFetch(path, opts) {
+    var o = opts || {};
+    function run() {
+      var headers = { 'apikey': CLOUD.key, 'Authorization': 'Bearer ' + state.token };
+      if (o.body) headers['Content-Type'] = 'application/json';
+      if (o.headers) { for (var k in o.headers) headers[k] = o.headers[k]; }
+      return fetch(CLOUD.url.replace(/\/+$/, '') + '/rest/v1/' + path, {
+        method: o.method || 'GET',
+        headers: headers,
+        body: o.body
+      });
+    }
+    var warm = Date.now() > state.exp - 60000 ? authRefresh().catch(function () {}) : Promise.resolve();
+    return warm.then(run).then(function (r) {
+      if (r.status === 401) return authRefresh().then(run);
+      return r;
+    }).then(function (r) {
+      if (r.status === 401) throw new Error('SESSION_EXPIRED');
+      if (!r.ok) {
+        return r.text().then(function (t) {
+          throw new Error('HTTP ' + r.status + ' ' + t.slice(0, 120));
+        });
+      }
+      if (r.status === 204) return null;
+      return r.text().then(function (t) { return t ? JSON.parse(t) : null; });
+    });
+  }
+
   function localRead() {
     try {
       var raw = localStorage.getItem(LS_KEY);
@@ -449,7 +580,7 @@
 
   function loadReports() {
     if (state.mode === 'cloud') {
-      return cloudFetch('reports?select=id,no,project,name,content,time&order=time.desc').then(function (list) {
+      return adminFetch('reports?select=id,no,project,name,content,time&order=time.desc').then(function (list) {
         state.reports = Array.isArray(list) ? list : [];
       });
     }
@@ -464,10 +595,9 @@
 
   function createReport(name, content, project) {
     if (state.mode === 'cloud') {
-      return cloudFetch('reports', {
+      return cloudFetch('rpc/submit_report', {
         method: 'POST',
-        headers: { 'Prefer': 'return=representation' },
-        body: JSON.stringify({ name: name, content: content, project: project })
+        body: JSON.stringify({ p_name: name, p_content: content, p_project: project })
       }).then(function (rows) {
         return Array.isArray(rows) ? rows[0] : rows;
       });
@@ -496,7 +626,7 @@
 
   function deleteReport(id) {
     if (state.mode === 'cloud') {
-      return cloudFetch('reports?id=eq.' + encodeURIComponent(id), {
+      return adminFetch('reports?id=eq.' + encodeURIComponent(id), {
         method: 'DELETE',
         headers: { 'Prefer': 'return=minimal' }
       });
@@ -553,7 +683,7 @@
       device: deviceLabel()
     };
     if (state.mode === 'cloud') {
-      return cloudFetch('report_logs', {
+      return adminFetch('report_logs', {
         method: 'POST',
         headers: { 'Prefer': 'return=representation' },
         body: JSON.stringify(entry)
@@ -569,7 +699,7 @@
 
   function loadLogs() {
     if (state.mode === 'cloud') {
-      return cloudFetch('report_logs?select=id,time,action,no,project,name,content,site,device&order=time.desc&limit=200').then(function (list) {
+      return adminFetch('report_logs?select=id,time,action,no,project,name,content,site,device&order=time.desc&limit=200').then(function (list) {
         return Array.isArray(list) ? list : [];
       });
     }
@@ -628,7 +758,9 @@
   function enterAdmin() {
     state.view = 'admin';
     el.viewSubmit.classList.add('hidden');
+    el.viewLogin.classList.add('hidden');
     el.viewAdmin.classList.remove('hidden');
+    el.whoami.textContent = state.email ? state.email : '';
     el.backBtn.classList.remove('hidden');
     el.brandText.textContent = '问题报告';
     setBadge();
@@ -649,6 +781,7 @@
   function exitAdmin() {
     state.view = 'submit';
     el.viewAdmin.classList.add('hidden');
+    el.viewLogin.classList.add('hidden');
     el.viewSubmit.classList.remove('hidden');
     el.backBtn.classList.add('hidden');
     el.okPanel.classList.add('hidden');
@@ -658,6 +791,19 @@
     el.sendBtn.textContent = 'Send';
     el.toast.textContent = '';
     el.content.focus();
+    window.scrollTo(0, 0);
+  }
+
+  function showLogin() {
+    state.view = 'login';
+    el.viewSubmit.classList.add('hidden');
+    el.viewAdmin.classList.add('hidden');
+    el.viewLogin.classList.remove('hidden');
+    el.backBtn.classList.remove('hidden');
+    el.brandText.textContent = 'Problem Reports';
+    el.loginErr.textContent = '';
+    setBadge();
+    el.email.focus();
     window.scrollTo(0, 0);
   }
 
@@ -750,10 +896,6 @@
     var content = el.content.value.trim();
     var name = el.name.value.trim().slice(0, MAX_NAME);
 
-    if (content === ADMIN_KEY) {
-      enterAdmin();
-      return;
-    }
     if (!content) {
       el.errMsg.textContent = 'Please write something first.';
       el.content.focus();
@@ -793,6 +935,57 @@
 
   el.backBtn.addEventListener('click', exitAdmin);
 
+  el.logoutBtn.addEventListener('click', function () {
+    clearSession();
+    el.list.textContent = '';
+    el.logList.textContent = '';
+    exitAdmin();
+    toast('已退出登录');
+  });
+
+  el.loginForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var mail = el.email.value.trim();
+    var pass = el.password.value;
+    if (!mail || !pass) {
+      el.loginErr.textContent = 'Fill in both fields.';
+      return;
+    }
+    el.loginBtn.disabled = true;
+    el.loginBtn.textContent = 'Signing in...';
+    el.loginErr.textContent = '';
+    authLogin(mail, pass).then(function () {
+      el.password.value = '';
+      enterAdmin();
+    }).catch(function (err) {
+      var m = String(err && err.message || '');
+      el.loginErr.textContent = /invalid|credential|grant/i.test(m) ? 'Wrong email or password.' : ('Sign in failed: ' + m);
+    }).then(function () {
+      el.loginBtn.disabled = false;
+      el.loginBtn.textContent = 'Sign in';
+    });
+  });
+
+  var brandHits = 0;
+  var brandTimer = null;
+  el.brandText.addEventListener('click', function () {
+    brandHits++;
+    clearTimeout(brandTimer);
+    brandTimer = setTimeout(function () { brandHits = 0; }, 1200);
+    if (brandHits < 3) return;
+    brandHits = 0;
+    if (state.view !== 'submit') return;
+    if (state.mode === 'cloud') {
+      if (state.token) {
+        enterAdmin();
+        return;
+      }
+      showLogin();
+      return;
+    }
+    enterAdmin();
+  });
+
   el.refreshBtn.addEventListener('click', function () {
     el.refreshBtn.disabled = true;
     loadReports().then(renderList).catch(function () {
@@ -826,6 +1019,7 @@
 
   detectMode().then(function () {
     if (state.mode === 'server') loadReports().catch(function () {});
+    if (state.mode === 'cloud' && loadSession()) enterAdmin();
   });
 })();
 </script>
