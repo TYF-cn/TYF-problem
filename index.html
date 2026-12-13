@@ -80,6 +80,13 @@
   .field-label{display:block;margin-bottom:8px;color:var(--ink-2);font-size:13px;font-weight:600;}
   .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;}
   .duo label{margin-bottom:0;}
+  .ver{margin:-2px 0 18px;}
+  .hint{margin:-4px 0 14px;color:var(--ink-3);font-size:12.5px;line-height:1.65;}
+  .ver .hint{margin:8px 0 0;}
+  .item-ver{
+    font-size:12px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;
+    padding:4px 8px;border-radius:7px;white-space:nowrap;
+  }
   input[type="text"],textarea,select{
     width:100%;display:block;margin-top:8px;
     font:inherit;font-size:15px;font-weight:400;color:var(--ink);
@@ -304,6 +311,18 @@
           <input id="name" type="text" maxlength="20" autocomplete="off" placeholder="What should I call you" data-i18n-ph="submit.namePh">
         </label>
       </div>
+
+      <div id="verWrap" class="ver hidden">
+        <span class="field-label" data-i18n="submit.version">Which version</span>
+        <select id="version">
+          <option value="" data-i18n="submit.versionPick">Pick a version</option>
+        </select>
+        <input id="versionText" type="text" maxlength="30" autocomplete="off" class="hidden" placeholder="1.0.0" data-i18n-ph="submit.versionPh">
+        <span id="verNote" class="hint hidden" data-i18n="submit.verNote">Not on Modrinth yet, type it by hand.</span>
+      </div>
+
+      <p id="otherHint" class="hint hidden" data-i18n="submit.otherHint">If it is another project, put the mod version in the box below.</p>
+
       <label for="content">
         <span class="field-label" data-i18n="submit.what">What happened</span>
         <textarea id="content" maxlength="500" placeholder="For example: I hit Start and nothing happened, and the log showed a red error line..." data-i18n-ph="submit.whatPh"></textarea>
@@ -411,6 +430,11 @@
       'proj.more': 'More Japanese',
       'proj.tmpj': 'TMPJ',
       'proj.other': 'Other',
+      'submit.version': 'Which version',
+      'submit.versionPick': 'Pick a version',
+      'submit.versionPh': 'e.g. 1.0.0-rc.1',
+      'submit.verNote': 'Not on Modrinth yet, type the version by hand.',
+      'submit.otherHint': 'If it is not one of the two mods, put the mod version in the box below.',
       'submit.name': 'Nickname (optional)',
       'submit.namePh': 'What should I call you',
       'submit.what': 'What happened',
@@ -463,6 +487,7 @@
       'admin.logWhere': 'at ',
       'admin.logContent': 'Text: ',
       'admin.logAdmin': 'account ',
+      'admin.version': 'v ',
       'admin.logHead': 'Problem reports · activity log (local time ',
       'admin.logHeadTail': ')',
       'admin.logExport': 'Exported: '
@@ -477,6 +502,11 @@
       'proj.more': 'More Japanese',
       'proj.tmpj': 'TMPJ',
       'proj.other': '其他',
+      'submit.version': '模组版本',
+      'submit.versionPick': '选择版本',
+      'submit.versionPh': '例如 1.0.0-rc.1',
+      'submit.verNote': '这个模组还没在 Modrinth 上架，手动填一下版本号。',
+      'submit.otherHint': '如果不是这两个模组，最好在下面的内容里写上模组版本号。',
       'submit.name': '昵称（可不填）',
       'submit.namePh': '我该怎么称呼你',
       'submit.what': '发生了什么',
@@ -529,11 +559,14 @@
       'admin.logWhere': '位置 ',
       'admin.logContent': '内容：',
       'admin.logAdmin': '账号 ',
+      'admin.version': '版本 ',
       'admin.logHead': '问题报告 · 处理日志（本地时间 ',
       'admin.logHeadTail': '）',
       'admin.logExport': '导出时间：'
     }
   };
+
+  var VER_SLUG = { 'more-japanese': 'more-japanese', 'tmpj': 'tmpj' };
 
   var PROJ_LABEL = {
     'more-japanese': 'More Japanese',
@@ -577,6 +610,11 @@
     form: document.getElementById('form'),
     name: document.getElementById('name'),
     project: document.getElementById('project'),
+    verWrap: document.getElementById('verWrap'),
+    version: document.getElementById('version'),
+    versionText: document.getElementById('versionText'),
+    verNote: document.getElementById('verNote'),
+    otherHint: document.getElementById('otherHint'),
     content: document.getElementById('content'),
     counter: document.getElementById('counter'),
     sendBtn: document.getElementById('sendBtn'),
@@ -595,6 +633,82 @@
     toast: document.getElementById('toast')
   };
 
+  function versionCacheRead(slug) {
+    try {
+      var raw = localStorage.getItem('tyf_ver_' + slug);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || !obj.t || Date.now() - obj.t > 86400000) return null;
+      return Array.isArray(obj.v) ? obj.v : null;
+    } catch (e) { return null; }
+  }
+
+  function versionCacheWrite(slug, list) {
+    try { localStorage.setItem('tyf_ver_' + slug, JSON.stringify({ t: Date.now(), v: list })); } catch (e) {}
+  }
+
+  function loadVersions(slug) {
+    var hit = versionCacheRead(slug);
+    if (hit) return Promise.resolve(hit);
+    return fetch('https://api.modrinth.com/v2/project/' + slug + '/version', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        var out = [], seen = {};
+        (Array.isArray(list) ? list : []).forEach(function (v) {
+          var n = String(v.version_number || '').trim();
+          var k = n.toLowerCase();
+          if (!n || seen[k]) return;
+          seen[k] = 1;
+          out.push(n);
+        });
+        out = out.slice(0, 40);
+        if (out.length) versionCacheWrite(slug, out);
+        return out;
+      })
+      .catch(function () { return []; });
+  }
+
+  function syncVersion() {
+    var proj = el.project.value;
+    var slug = VER_SLUG[proj];
+    if (!slug) {
+      el.verWrap.classList.add('hidden');
+      el.otherHint.classList.remove('hidden');
+      return;
+    }
+    el.otherHint.classList.add('hidden');
+    el.verWrap.classList.remove('hidden');
+    el.version.classList.remove('hidden');
+    el.versionText.classList.add('hidden');
+    el.verNote.classList.add('hidden');
+    el.version.textContent = '';
+    var first = document.createElement('option');
+    first.value = '';
+    first.textContent = T('submit.versionPick');
+    el.version.appendChild(first);
+    loadVersions(slug).then(function (list) {
+      if (el.project.value !== proj) return;
+      if (!list.length) {
+        el.version.classList.add('hidden');
+        el.versionText.classList.remove('hidden');
+        el.verNote.classList.remove('hidden');
+        return;
+      }
+      list.forEach(function (v) {
+        var o = document.createElement('option');
+        o.value = v;
+        o.textContent = v;
+        el.version.appendChild(o);
+      });
+    });
+  }
+
+  function versionValue() {
+    if (!VER_SLUG[el.project.value]) return '';
+    if (!el.version.classList.contains('hidden')) return el.version.value || '';
+    return el.versionText.value.trim().slice(0, 30);
+  }
+
   function T(key) {
     var dict = I18N[lang] || I18N.en;
     return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : I18N.en[key];
@@ -611,6 +725,7 @@
     el.langBtn.setAttribute('aria-label', lang === 'zh' ? 'Switch to English' : '切换到中文');
     el.sendBtn.textContent = state.busy ? T('submit.sending') : T('submit.send');
     el.loginBtn.textContent = T('login.signin');
+    if (el.version.options.length) el.version.options[0].textContent = T('submit.versionPick');
     if (state.lastNo) el.okNo.textContent = T('ok.no') + '#' + pad(state.lastNo);
     el.brandText.textContent = T('brand');
     setBadge();
@@ -834,7 +949,7 @@
 
   function loadReports() {
     if (state.mode === 'cloud') {
-      return adminFetch('reports?select=id,no,project,name,content,time&order=time.desc').then(function (list) {
+      return adminFetch('reports?select=id,no,project,version,name,content,time&order=time.desc').then(function (list) {
         state.reports = Array.isArray(list) ? list : [];
       });
     }
@@ -847,11 +962,11 @@
     return Promise.resolve();
   }
 
-  function createReport(name, content, project) {
+  function createReport(name, content, project, version) {
     if (state.mode === 'cloud') {
       return cloudFetch('rpc/submit_report', {
         method: 'POST',
-        body: JSON.stringify({ p_name: name, p_content: content, p_project: project })
+        body: JSON.stringify({ p_name: name, p_content: content, p_project: project, p_version: version || null })
       }).then(function (rows) {
         return Array.isArray(rows) ? rows[0] : rows;
       });
@@ -869,6 +984,7 @@
       id: 'r' + Date.now() + Math.floor(Math.random() * 1000),
       no: maxNo + 1,
       project: project,
+      version: version || '',
       name: name,
       content: content,
       time: new Date().toISOString()
@@ -940,6 +1056,7 @@
       action: 'handled',
       no: it.no || 0,
       project: it.project || 'other',
+      version: it.version || '',
       name: it.name || '匿名',
       content: String(it.content || '').slice(0, 200),
       site: siteLabel(),
@@ -963,7 +1080,7 @@
 
   function loadLogs() {
     if (state.mode === 'cloud') {
-      return adminFetch('report_logs?select=id,time,action,no,project,name,content,site,device,admin&order=time.desc&limit=200').then(function (list) {
+      return adminFetch('report_logs?select=id,time,action,no,project,version,name,content,site,device,admin&order=time.desc&limit=200').then(function (list) {
         return Array.isArray(list) ? list : [];
       });
     }
@@ -982,7 +1099,7 @@
       when.textContent = fmtTime(it.time);
       line.appendChild(when);
 
-      line.appendChild(document.createTextNode(' · ' + T('admin.logReport') + pad(it.no || 0) + ' · ' + projName(it.project) + ' · ' + nameOf(it.name)));
+      line.appendChild(document.createTextNode(' · ' + T('admin.logReport') + pad(it.no || 0) + ' · ' + projName(it.project) + (it.version ? ' · ' + T('admin.version') + it.version : '') + ' · ' + nameOf(it.name)));
 
       var where = document.createElement('span');
       where.className = 'log-where';
@@ -1016,6 +1133,7 @@
         fmtTime(it.time),
         '报告 #' + pad(it.no || 0),
         projName(it.project),
+        it.version || '',
         nameOf(it.name),
         T('admin.logWhere') + (it.site || '—'),
         it.device || '',
@@ -1109,12 +1227,20 @@
       pj.className = 'item-proj';
       pj.textContent = projName(it.project);
 
+      var vm = document.createElement('span');
+      vm.className = 'item-ver hidden';
+      vm.textContent = it.version || '';
+
       var tm = document.createElement('span');
       tm.className = 'item-time';
       tm.textContent = fmtTime(it.time);
 
       head.appendChild(no);
       head.appendChild(pj);
+      if (it.version) {
+        vm.classList.remove('hidden');
+        head.appendChild(vm);
+      }
       head.appendChild(nm);
       head.appendChild(tm);
 
@@ -1186,13 +1312,15 @@
     el.sendBtn.textContent = T('submit.sending');
     el.errMsg.textContent = '';
 
-    createReport(name, content, el.project.value).then(function (item) {
+    createReport(name, content, el.project.value, versionValue()).then(function (item) {
       el.form.classList.add('hidden');
       el.okPanel.classList.remove('hidden');
       state.lastNo = item.no || 0;
       el.okNo.textContent = T('ok.no') + '#' + pad(state.lastNo);
       el.name.value = '';
       el.content.value = '';
+      el.version.value = '';
+      el.versionText.value = '';
       el.counter.textContent = '0 / ' + MAX_LEN;
     }).catch(function () {
       el.errMsg.textContent = T('err.send');
@@ -1281,11 +1409,14 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
 
+  el.project.addEventListener('change', syncVersion);
+
   el.langBtn.addEventListener('click', function () {
     setLang(lang === 'zh' ? 'en' : 'zh');
   });
 
   applyLang();
+  syncVersion();
 
   detectMode().then(function () {
     if (state.mode === 'server') loadReports().catch(function () {});
