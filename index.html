@@ -246,6 +246,10 @@
     #adminLink span{display:none;}
     #adminLink{padding:8px 10px;}
     .langbtn{min-width:38px;padding:7px 8px;}
+    .adminhead{flex-wrap:wrap;gap:8px;}
+    .adminhead h2{font-size:17px;}
+    .logs-actions{flex-wrap:wrap;}
+    .log-where{word-break:break-all;}
     .badge{padding:6px 9px;font-size:11px;gap:5px;}
     .brand-text{font-size:14px;}
     .brand{gap:7px;}
@@ -354,27 +358,27 @@
 
   <section id="viewAdmin" class="hidden">
     <div class="adminhead">
-      <h2>后台 · 待处理 <span id="pendingCount" class="num">0</span> 条</h2>
+      <h2><span data-i18n="admin.title">后台 · 待处理</span> <span id="pendingCount" class="num">0</span> <span data-i18n="admin.unit">条</span></h2>
       <div class="logs-actions">
         <span id="whoami" class="log-where"></span>
-        <button id="refreshBtn" class="ghost" type="button">刷新</button>
-        <button id="logoutBtn" class="ghost" type="button">退出登录</button>
+        <button id="refreshBtn" class="ghost" type="button" data-i18n="admin.refresh">刷新</button>
+        <button id="logoutBtn" class="ghost" type="button" data-i18n="admin.logout">退出登录</button>
       </div>
     </div>
     <div id="list"></div>
-    <div id="emptyState" class="empty hidden">暂时没有待处理的报告</div>
-    <p class="foot">点「已处理」会把这条报告从后台删掉，删掉之后找不回来。</p>
+    <div id="emptyState" class="empty hidden" data-i18n="admin.empty">暂时没有待处理的报告</div>
+    <p class="foot" data-i18n="admin.foot">点「已处理」会把这条报告从后台删掉，删掉之后找不回来。</p>
 
     <div class="logs">
       <div class="logs-head">
-        <h3>操作日志</h3>
+        <h3 data-i18n="admin.logsTitle">操作日志</h3>
         <div class="logs-actions">
-          <button id="logRefresh" class="ghost" type="button">刷新日志</button>
-          <button id="logDownload" class="ghost" type="button">下载日志</button>
+          <button id="logRefresh" class="ghost" type="button" data-i18n="admin.logRefresh">刷新日志</button>
+          <button id="logDownload" class="ghost" type="button" data-i18n="admin.logDownload">下载日志</button>
         </div>
       </div>
       <div id="logList" class="log-list"></div>
-      <div id="logEmpty" class="log-empty hidden">还没有处理记录</div>
+      <div id="logEmpty" class="log-empty hidden" data-i18n="admin.logEmpty">还没有处理记录</div>
     </div>
   </section>
 
@@ -433,7 +437,34 @@
       'badge.cloud': 'Cloud sync',
       'badge.local': 'Local only',
       'badge.server': 'Shared',
-      'badge.connecting': 'Connecting'
+      'badge.connecting': 'Connecting',
+      'admin.title': 'Admin desk ·',
+      'admin.unit': 'open',
+      'admin.refresh': 'Refresh',
+      'admin.logout': 'Sign out',
+      'admin.logRefresh': 'Refresh log',
+      'admin.logDownload': 'Download log',
+      'admin.empty': 'Nothing waiting to be handled',
+      'admin.foot': 'Handling a report deletes it from the desk, and a deleted report never comes back.',
+      'admin.logsTitle': 'Activity log',
+      'admin.logEmpty': 'No handled reports yet',
+      'admin.anon': 'Anonymous',
+      'admin.done': 'Handled',
+      'admin.doing': 'Handling...',
+      'admin.toastLoad': 'Could not load the list. Hit refresh.',
+      'admin.toastDone': 'Handled. Report #',
+      'admin.toastDoneTail': ' removed',
+      'admin.toastLogFail': 'Handled, but the log did not reach the cloud.',
+      'admin.toastDelFail': 'Delete failed. Try again.',
+      'admin.toastLogout': 'Signed out',
+      'admin.toastRefreshFail': 'Refresh failed',
+      'admin.toastLogReadFail': 'Could not read the log',
+      'admin.logReport': 'Report #',
+      'admin.logWhere': 'at ',
+      'admin.logContent': 'Text: ',
+      'admin.logHead': 'Problem reports · activity log (local time ',
+      'admin.logHeadTail': ')',
+      'admin.logExport': 'Exported: '
     },
     zh: {
       'brand': '问题报告',
@@ -471,7 +502,34 @@
       'badge.cloud': '云端同步',
       'badge.local': '仅本机',
       'badge.server': '共享',
-      'badge.connecting': '连接中'
+      'badge.connecting': '连接中',
+      'admin.title': '后台 · 待处理',
+      'admin.unit': '条',
+      'admin.refresh': '刷新',
+      'admin.logout': '退出登录',
+      'admin.logRefresh': '刷新日志',
+      'admin.logDownload': '下载日志',
+      'admin.empty': '暂时没有待处理的报告',
+      'admin.foot': '点「已处理」会把这条报告从后台删掉，删掉之后找不回来。',
+      'admin.logsTitle': '操作日志',
+      'admin.logEmpty': '还没有处理记录',
+      'admin.anon': '匿名',
+      'admin.done': '已处理',
+      'admin.doing': '处理中…',
+      'admin.toastLoad': '读取失败，请点刷新重试',
+      'admin.toastDone': '已处理，报告 #',
+      'admin.toastDoneTail': ' 已移除',
+      'admin.toastLogFail': '已处理，但日志没写进云端',
+      'admin.toastDelFail': '删除失败，请重试',
+      'admin.toastLogout': '已退出登录',
+      'admin.toastRefreshFail': '刷新失败',
+      'admin.toastLogReadFail': '日志读取失败',
+      'admin.logReport': '报告 #',
+      'admin.logWhere': '位置 ',
+      'admin.logContent': '内容：',
+      'admin.logHead': '问题报告 · 处理日志（本地时间 ',
+      'admin.logHeadTail': '）',
+      'admin.logExport': '导出时间：'
     }
   };
 
@@ -480,6 +538,15 @@
     'tmpj': 'TMPJ',
     'other': '其他'
   };
+
+  function nameOf(n) {
+    return (!n || n === '匿名') ? T('admin.anon') : n;
+  }
+
+  function projName(id) {
+    if (id === 'other') return T('proj.other');
+    return PROJ_LABEL[id] || T('proj.other');
+  }
 
   var CLOUD = {
     url: 'https://izcvedjlxacmfwcmdwfu.supabase.co',
@@ -543,8 +610,13 @@
     el.sendBtn.textContent = state.busy ? T('submit.sending') : T('submit.send');
     el.loginBtn.textContent = T('login.signin');
     if (state.lastNo) el.okNo.textContent = T('ok.no') + '#' + pad(state.lastNo);
-    if (state.view !== 'admin') el.brandText.textContent = T('brand');
+    el.brandText.textContent = T('brand');
     setBadge();
+    if (state.view === 'admin') {
+      el.list.textContent = '';
+      renderList();
+      renderLogs(state.logs);
+    }
   }
 
   function setLang(next) {
@@ -572,18 +644,17 @@
   }
 
   function setBadge() {
-    var admin = state.view === 'admin';
     if (state.mode === 'cloud') {
       el.badge.className = 'badge cloud';
-      el.modeText.textContent = admin ? '云端共享' : T('badge.cloud');
+      el.modeText.textContent = T('badge.cloud');
       return;
     }
     if (state.mode === 'server') {
       el.badge.className = 'badge server';
-      el.modeText.textContent = admin ? '共享模式' : T('badge.server');
+      el.modeText.textContent = T('badge.server');
     } else {
       el.badge.className = 'badge local';
-      el.modeText.textContent = admin ? '本机模式' : T('badge.local');
+      el.modeText.textContent = T('badge.local');
     }
   }
 
@@ -899,17 +970,17 @@
       when.textContent = fmtTime(it.time);
       line.appendChild(when);
 
-      line.appendChild(document.createTextNode(' · 报告 #' + pad(it.no || 0) + ' · ' + (PROJ_LABEL[it.project] || '其他') + (it.name ? ' · ' + it.name : '')));
+      line.appendChild(document.createTextNode(' · ' + T('admin.logReport') + pad(it.no || 0) + ' · ' + projName(it.project) + ' · ' + nameOf(it.name)));
 
       var where = document.createElement('span');
       where.className = 'log-where';
-      where.textContent = ' · 位置 ' + (it.site || '—') + (it.device ? ' · ' + it.device : '');
+      where.textContent = ' · ' + T('admin.logWhere') + (it.site || '—') + (it.device ? ' · ' + it.device : '');
       line.appendChild(where);
 
       if (it.content) {
         var c = document.createElement('div');
         c.className = 'log-where';
-        c.textContent = '内容：' + it.content;
+        c.textContent = T('admin.logContent') + it.content;
         line.appendChild(c);
       }
 
@@ -920,17 +991,17 @@
   function logText() {
     var off = -new Date().getTimezoneOffset() / 60;
     var tz = 'UTC' + (off >= 0 ? '+' : '') + off;
-    var out = ['问题报告 · 处理日志（本地时间 ' + tz + '）', '导出时间：' + fmtTime(new Date().toISOString()), ''];
+    var out = [T('admin.logHead') + tz + T('admin.logHeadTail'), T('admin.logExport') + fmtTime(new Date().toISOString()), ''];
     (state.logs || []).forEach(function (it) {
       out.push([
         fmtTime(it.time),
         '报告 #' + pad(it.no || 0),
-        PROJ_LABEL[it.project] || '其他',
-        it.name || '匿名',
-        '位置 ' + (it.site || '—'),
+        projName(it.project),
+        nameOf(it.name),
+        T('admin.logWhere') + (it.site || '—'),
         it.device || ''
       ].join('  |  '));
-      if (it.content) out.push('    内容：' + it.content);
+      if (it.content) out.push('    ' + T('admin.logContent') + it.content);
     });
     out.push('');
     return out.join('\n');
@@ -944,14 +1015,14 @@
     el.adminLink.classList.add('hidden');
     el.whoami.textContent = state.email ? state.email : '';
     el.backBtn.classList.remove('hidden');
-    el.brandText.textContent = '问题报告';
+    el.brandText.textContent = T('brand');
     setBadge();
     el.errMsg.textContent = '';
     el.content.value = '';
     el.counter.textContent = '0 / ' + MAX_LEN;
     el.counter.classList.remove('warn');
     loadReports().then(renderList).catch(function () {
-      toast('读取失败，请点刷新重试');
+      toast(T('admin.toastLoad'));
       renderList();
     });
     loadLogs().then(renderLogs).catch(function () {
@@ -1012,11 +1083,11 @@
 
       var nm = document.createElement('span');
       nm.className = 'item-name';
-      nm.textContent = it.name || '匿名';
+      nm.textContent = nameOf(it.name);
 
       var pj = document.createElement('span');
       pj.className = 'item-proj';
-      pj.textContent = PROJ_LABEL[it.project] || '其他';
+      pj.textContent = projName(it.project);
 
       var tm = document.createElement('span');
       tm.className = 'item-time';
@@ -1037,24 +1108,24 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'done';
-      btn.textContent = '已处理';
+      btn.textContent = T('admin.done');
       btn.addEventListener('click', function () {
         if (btn.disabled) return;
         btn.disabled = true;
-        btn.textContent = '处理中…';
+        btn.textContent = T('admin.doing');
         deleteReport(it.id).then(function () {
           state.reports = state.reports.filter(function (x) { return x.id !== it.id; });
           renderList();
-          toast('已处理，报告 #' + pad(it.no || 0) + ' 已移除');
+          toast(T('admin.toastDone') + pad(it.no || 0) + T('admin.toastDoneTail'));
           writeLog(it).then(function () {
             return loadLogs();
           }).then(renderLogs).catch(function () {
-            toast('已处理，但日志没写进云端');
+            toast(T('admin.toastLogFail'));
           });
         }).catch(function () {
           btn.disabled = false;
-          btn.textContent = '已处理';
-          toast('删除失败，请重试');
+          btn.textContent = T('admin.done');
+          toast(T('admin.toastDelFail'));
         });
       });
 
@@ -1125,7 +1196,7 @@
     el.list.textContent = '';
     el.logList.textContent = '';
     exitAdmin();
-    toast('已退出登录');
+    toast(T('admin.toastLogout'));
   });
 
   el.loginForm.addEventListener('submit', function (e) {
@@ -1162,7 +1233,7 @@
   el.refreshBtn.addEventListener('click', function () {
     el.refreshBtn.disabled = true;
     loadReports().then(renderList).catch(function () {
-      toast('刷新失败');
+      toast(T('admin.toastRefreshFail'));
     }).then(function () {
       el.refreshBtn.disabled = false;
     });
@@ -1172,7 +1243,7 @@
   el.logRefresh.addEventListener('click', function () {
     el.logRefresh.disabled = true;
     loadLogs().then(renderLogs).catch(function () {
-      toast('日志读取失败');
+      toast(T('admin.toastLogReadFail'));
     }).then(function () {
       el.logRefresh.disabled = false;
     });
