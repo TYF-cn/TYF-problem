@@ -209,6 +209,7 @@
   .adminlink svg{width:13px;height:13px;}
   .adminlink:hover{border-color:#c7d2fe;color:var(--accent);box-shadow:0 8px 18px -14px rgba(79,70,229,.9);}
   .adminlink:active{transform:translateY(1px);}
+  .langbtn{min-width:46px;justify-content:center;font-weight:700;letter-spacing:0;}
 
   .auth-wrap{display:flex;justify-content:center;padding:6px 0 50px;}
   .auth-card{
@@ -240,6 +241,15 @@
   @media (max-width:560px){
     .auth-card{padding:26px 20px 22px;border-radius:18px;}
     .adminlink{padding:7px 10px;font-size:12px;}
+    .topbar{padding:12px 14px;gap:8px;}
+    .top-right{gap:6px;}
+    #adminLink span{display:none;}
+    #adminLink{padding:8px 10px;}
+    .langbtn{min-width:38px;padding:7px 8px;}
+    .badge{padding:6px 9px;font-size:11px;gap:5px;}
+    .brand-text{font-size:14px;}
+    .brand{gap:7px;}
+    .brand-logo{width:23px;height:23px;}
     h1{font-size:25px;}
     main{padding:24px 16px 64px;}
     .card{padding:18px;}
@@ -257,56 +267,57 @@
   </div>
   <div class="top-right">
     <span id="modeBadge" class="badge"><span class="pip"></span><span id="modeText">Connecting</span></span>
+    <button id="langBtn" class="adminlink langbtn" type="button">中文</button>
     <button id="adminLink" class="adminlink" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="4" y="10" width="16" height="10" rx="2.4"></rect>
         <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
       </svg>
-      Admin sign in
+      <span data-i18n="nav.admin">Admin sign in</span>
     </button>
-    <button id="backBtn" class="ghost hidden" type="button">返回提交</button>
+    <button id="backBtn" class="ghost hidden" type="button" data-i18n="nav.back">返回提交</button>
   </div>
 </header>
 
 <main>
 
   <section id="viewSubmit">
-    <h1>Report a problem</h1>
-    <p class="sub">Describe what you were doing, what you clicked and what went wrong. Your report goes straight to the support desk and disappears from the list once it's handled.</p>
+    <h1 data-i18n="submit.title">Report a problem</h1>
+    <p class="sub" data-i18n="submit.sub">Describe what you were doing, what you clicked and what went wrong. Your report goes straight to the support desk and disappears from the list once it's handled.</p>
 
     <form id="form" class="card" novalidate>
       <div class="duo">
         <label for="project">
-          <span class="field-label">Which project</span>
+          <span class="field-label" data-i18n="submit.project">Which project</span>
           <select id="project">
-            <option value="more-japanese">More Japanese</option>
-            <option value="tmpj">TMPJ</option>
-            <option value="other">Other</option>
+            <option value="more-japanese" data-i18n="proj.more">More Japanese</option>
+            <option value="tmpj" data-i18n="proj.tmpj">TMPJ</option>
+            <option value="other" data-i18n="proj.other">Other</option>
           </select>
         </label>
         <label for="name">
-          <span class="field-label">Nickname (optional)</span>
-          <input id="name" type="text" maxlength="20" autocomplete="off" placeholder="What should I call you">
+          <span class="field-label" data-i18n="submit.name">Nickname (optional)</span>
+          <input id="name" type="text" maxlength="20" autocomplete="off" placeholder="What should I call you" data-i18n-ph="submit.namePh">
         </label>
       </div>
       <label for="content">
-        <span class="field-label">What happened</span>
-        <textarea id="content" maxlength="500" placeholder="For example: I hit Start and nothing happened, and the log showed a red error line..."></textarea>
+        <span class="field-label" data-i18n="submit.what">What happened</span>
+        <textarea id="content" maxlength="500" placeholder="For example: I hit Start and nothing happened, and the log showed a red error line..." data-i18n-ph="submit.whatPh"></textarea>
       </label>
       <div class="row">
         <span id="counter" class="counter">0 / 500</span>
-        <button id="sendBtn" class="primary" type="submit">Send</button>
+        <button id="sendBtn" class="primary" type="submit" data-i18n="submit.send">Send</button>
       </div>
       <p id="errMsg" class="err" role="alert"></p>
     </form>
 
     <div id="okPanel" class="card ok hidden">
       <div class="ok-icon">✓</div>
-      <h3>Got it</h3>
-      <p>Your report is in the queue. It will be removed from the list once it's handled.</p>
+      <h3 data-i18n="ok.title">Got it</h3>
+      <p data-i18n="ok.text">Your report is in the queue. It will be removed from the list once it's handled.</p>
       <span id="okNo" class="no">Report #0000</span>
       <div>
-        <button id="againBtn" class="primary" type="button">Send another</button>
+        <button id="againBtn" class="primary" type="button" data-i18n="ok.again">Send another</button>
       </div>
     </div>
 
@@ -322,21 +333,21 @@
             <circle cx="12" cy="15" r="1.2"></circle>
           </svg>
         </div>
-        <h1 class="auth-title">Admin sign in</h1>
-        <p class="auth-sub">Site owner only. Use the admin account to open the desk.</p>
+        <h1 class="auth-title" data-i18n="login.title">Admin sign in</h1>
+        <p class="auth-sub" data-i18n="login.sub">Site owner only. Use the admin account to open the desk.</p>
         <form id="loginForm" novalidate>
           <label class="auth-field" for="email">
-            <span class="field-label">Email</span>
+            <span class="field-label" data-i18n="login.email">Email</span>
             <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
           </label>
           <label class="auth-field" for="password">
-            <span class="field-label">Password</span>
+            <span class="field-label" data-i18n="login.pass">Password</span>
             <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
           </label>
-          <button id="loginBtn" class="primary auth-submit" type="submit">Sign in</button>
+          <button id="loginBtn" class="primary auth-submit" type="submit" data-i18n="login.signin">Sign in</button>
           <p id="loginErr" class="err auth-err" role="alert"></p>
         </form>
-        <p class="auth-note">Only the site owner holds an account. Anyone else sees nothing behind this page.</p>
+        <p class="auth-note" data-i18n="login.note">Only the site owner holds an account. Anyone else sees nothing behind this page.</p>
       </div>
     </div>
   </section>
@@ -378,6 +389,91 @@
   var LS_LOG_KEY = 'tyf_problem_logs_v1';
   var MAX_LEN = 500;
   var MAX_NAME = 20;
+  var LANG_KEY = 'tyf_lang';
+  var lang = 'en';
+  try {
+    var savedLang = localStorage.getItem(LANG_KEY);
+    if (savedLang === 'en' || savedLang === 'zh') lang = savedLang;
+  } catch (e) {}
+
+  var I18N = {
+    en: {
+      'brand': 'Problem Reports',
+      'nav.admin': 'Admin sign in',
+      'nav.back': 'Back to form',
+      'submit.title': 'Report a problem',
+      'submit.sub': "Describe what you were doing, what you clicked and what went wrong. Your report goes straight to the support desk and disappears from the list once it's handled.",
+      'submit.project': 'Which project',
+      'proj.more': 'More Japanese',
+      'proj.tmpj': 'TMPJ',
+      'proj.other': 'Other',
+      'submit.name': 'Nickname (optional)',
+      'submit.namePh': 'What should I call you',
+      'submit.what': 'What happened',
+      'submit.whatPh': 'For example: I hit Start and nothing happened, and the log showed a red error line...',
+      'submit.send': 'Send',
+      'submit.sending': 'Sending...',
+      'ok.title': 'Got it',
+      'ok.text': "Your report is in the queue. It will be removed from the list once it's handled.",
+      'ok.no': 'Report ',
+      'ok.again': 'Send another',
+      'login.title': 'Admin sign in',
+      'login.sub': 'Site owner only. Use the admin account to open the desk.',
+      'login.email': 'Email',
+      'login.pass': 'Password',
+      'login.signin': 'Sign in',
+      'login.signing': 'Signing in...',
+      'login.note': 'Only the site owner holds an account. Anyone else sees nothing behind this page.',
+      'err.empty': 'Please write something first.',
+      'err.long': 'Too long. Keep it under ' + MAX_LEN + ' characters.',
+      'err.send': "Couldn't send it. Check your connection and try again.",
+      'err.fill': 'Fill in both fields.',
+      'err.bad': 'Wrong email or password.',
+      'err.signin': 'Sign in failed: ',
+      'badge.cloud': 'Cloud sync',
+      'badge.local': 'Local only',
+      'badge.server': 'Shared',
+      'badge.connecting': 'Connecting'
+    },
+    zh: {
+      'brand': '问题报告',
+      'nav.admin': '管理员登录',
+      'nav.back': '返回提交',
+      'submit.title': '提交问题报告',
+      'submit.sub': '说明你当时在做什么、点了哪里、出了什么问题。报告会直接送到我这里，处理完之后它会从列表里消失。',
+      'submit.project': '选择项目',
+      'proj.more': 'More Japanese',
+      'proj.tmpj': 'TMPJ',
+      'proj.other': '其他',
+      'submit.name': '昵称（可不填）',
+      'submit.namePh': '我该怎么称呼你',
+      'submit.what': '发生了什么',
+      'submit.whatPh': '例如：我点了开始按钮之后没有反应，日志里有一行红色报错……',
+      'submit.send': '发送',
+      'submit.sending': '发送中…',
+      'ok.title': '收到了',
+      'ok.text': '报告已经进队列，处理完之后会从列表里移除。',
+      'ok.no': '报告 ',
+      'ok.again': '再发一条',
+      'login.title': '管理员登录',
+      'login.sub': '仅站主可用，用管理员账号才能打开后台。',
+      'login.email': '邮箱',
+      'login.pass': '密码',
+      'login.signin': '登录',
+      'login.signing': '登录中…',
+      'login.note': '只有站主有账号，其他人进不去这一页后面的内容。',
+      'err.empty': '先写点内容再发。',
+      'err.long': '太长了，控制在 ' + MAX_LEN + ' 字以内。',
+      'err.send': '没发出去，检查一下网络再试一次。',
+      'err.fill': '两个框都要填。',
+      'err.bad': '邮箱或密码不对。',
+      'err.signin': '登录失败：',
+      'badge.cloud': '云端同步',
+      'badge.local': '仅本机',
+      'badge.server': '共享',
+      'badge.connecting': '连接中'
+    }
+  };
 
   var PROJ_LABEL = {
     'more-japanese': 'More Japanese',
@@ -390,7 +486,7 @@
     key: 'sb_publishable_twCNbe7w1sq49OD0Y85mcA_gZp3uXya'
   };
 
-  var state = { mode: 'local', view: 'submit', reports: [], logs: [], busy: false, token: '', refreshToken: '', exp: 0, email: '' };
+  var state = { mode: 'local', view: 'submit', reports: [], logs: [], busy: false, token: '', refreshToken: '', exp: 0, email: '', lastNo: 0 };
 
   var el = {
     brandText: document.getElementById('brandText'),
@@ -398,6 +494,7 @@
     modeText: document.getElementById('modeText'),
     backBtn: document.getElementById('backBtn'),
     adminLink: document.getElementById('adminLink'),
+    langBtn: document.getElementById('langBtn'),
     viewSubmit: document.getElementById('viewSubmit'),
     viewLogin: document.getElementById('viewLogin'),
     viewAdmin: document.getElementById('viewAdmin'),
@@ -429,6 +526,33 @@
     toast: document.getElementById('toast')
   };
 
+  function T(key) {
+    var dict = I18N[lang] || I18N.en;
+    return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : I18N.en[key];
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    var i;
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (i = 0; i < nodes.length; i++) nodes[i].textContent = T(nodes[i].getAttribute('data-i18n'));
+    var phs = document.querySelectorAll('[data-i18n-ph]');
+    for (i = 0; i < phs.length; i++) phs[i].setAttribute('placeholder', T(phs[i].getAttribute('data-i18n-ph')));
+    el.langBtn.textContent = lang === 'zh' ? 'EN' : '中文';
+    el.langBtn.setAttribute('aria-label', lang === 'zh' ? 'Switch to English' : '切换到中文');
+    el.sendBtn.textContent = state.busy ? T('submit.sending') : T('submit.send');
+    el.loginBtn.textContent = T('login.signin');
+    if (state.lastNo) el.okNo.textContent = T('ok.no') + '#' + pad(state.lastNo);
+    if (state.view !== 'admin') el.brandText.textContent = T('brand');
+    setBadge();
+  }
+
+  function setLang(next) {
+    lang = next === 'zh' ? 'zh' : 'en';
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    applyLang();
+  }
+
   function toast(text) {
     el.toast.textContent = text;
     el.toast.classList.add('show');
@@ -451,15 +575,15 @@
     var admin = state.view === 'admin';
     if (state.mode === 'cloud') {
       el.badge.className = 'badge cloud';
-      el.modeText.textContent = admin ? '云端共享' : 'Cloud sync';
+      el.modeText.textContent = admin ? '云端共享' : T('badge.cloud');
       return;
     }
     if (state.mode === 'server') {
       el.badge.className = 'badge server';
-      el.modeText.textContent = admin ? '共享模式' : 'Shared';
+      el.modeText.textContent = admin ? '共享模式' : T('badge.server');
     } else {
       el.badge.className = 'badge local';
-      el.modeText.textContent = admin ? '本机模式' : 'Local only';
+      el.modeText.textContent = admin ? '本机模式' : T('badge.local');
     }
   }
 
@@ -845,9 +969,9 @@
     el.backBtn.classList.add('hidden');
     el.okPanel.classList.add('hidden');
     el.form.classList.remove('hidden');
-    el.brandText.textContent = 'Problem Reports';
+    el.brandText.textContent = T('brand');
     setBadge();
-    el.sendBtn.textContent = 'Send';
+    el.sendBtn.textContent = T('submit.send');
     el.toast.textContent = '';
     el.content.focus();
     window.scrollTo(0, 0);
@@ -860,7 +984,7 @@
     el.viewLogin.classList.remove('hidden');
     el.adminLink.classList.add('hidden');
     el.backBtn.classList.remove('hidden');
-    el.brandText.textContent = 'Problem Reports';
+    el.brandText.textContent = T('brand');
     el.loginErr.textContent = '';
     setBadge();
     el.email.focus();
@@ -957,33 +1081,34 @@
     var name = el.name.value.trim().slice(0, MAX_NAME);
 
     if (!content) {
-      el.errMsg.textContent = 'Please write something first.';
+      el.errMsg.textContent = T('err.empty');
       el.content.focus();
       return;
     }
     if (content.length > MAX_LEN) {
-      el.errMsg.textContent = 'Too long. Keep it under ' + MAX_LEN + ' characters.';
+      el.errMsg.textContent = T('err.long');
       return;
     }
 
     state.busy = true;
     el.sendBtn.disabled = true;
-    el.sendBtn.textContent = 'Sending...';
+    el.sendBtn.textContent = T('submit.sending');
     el.errMsg.textContent = '';
 
-    createReport(name || '匿名', content, el.project.value).then(function (item) {
+    createReport(name, content, el.project.value).then(function (item) {
       el.form.classList.add('hidden');
       el.okPanel.classList.remove('hidden');
-      el.okNo.textContent = 'Report #' + pad(item.no || 0);
+      state.lastNo = item.no || 0;
+      el.okNo.textContent = T('ok.no') + '#' + pad(state.lastNo);
       el.name.value = '';
       el.content.value = '';
       el.counter.textContent = '0 / ' + MAX_LEN;
     }).catch(function () {
-      el.errMsg.textContent = "Couldn't send it. Check your connection and try again.";
+      el.errMsg.textContent = T('err.send');
     }).then(function () {
       state.busy = false;
       el.sendBtn.disabled = false;
-      el.sendBtn.textContent = 'Send';
+      el.sendBtn.textContent = T('submit.send');
     });
   });
 
@@ -1008,21 +1133,21 @@
     var mail = el.email.value.trim();
     var pass = el.password.value;
     if (!mail || !pass) {
-      el.loginErr.textContent = 'Fill in both fields.';
+      el.loginErr.textContent = T('err.fill');
       return;
     }
     el.loginBtn.disabled = true;
-    el.loginBtn.textContent = 'Signing in...';
+    el.loginBtn.textContent = T('login.signing');
     el.loginErr.textContent = '';
     authLogin(mail, pass).then(function () {
       el.password.value = '';
       enterAdmin();
     }).catch(function (err) {
       var m = String(err && err.message || '');
-      el.loginErr.textContent = /invalid|credential|grant/i.test(m) ? 'Wrong email or password.' : ('Sign in failed: ' + m);
+      el.loginErr.textContent = /invalid|credential|grant/i.test(m) ? T('err.bad') : (T('err.signin') + m);
     }).then(function () {
       el.loginBtn.disabled = false;
-      el.loginBtn.textContent = 'Sign in';
+      el.loginBtn.textContent = T('login.signin');
     });
   });
 
@@ -1064,6 +1189,12 @@
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
+
+  el.langBtn.addEventListener('click', function () {
+    setLang(lang === 'zh' ? 'en' : 'zh');
+  });
+
+  applyLang();
 
   detectMode().then(function () {
     if (state.mode === 'server') loadReports().catch(function () {});
