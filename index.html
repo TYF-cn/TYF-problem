@@ -1424,5 +1424,41 @@
   });
 })();
 </script>
+<audio id="uiSound" src="1.mp3" preload="auto"></audio>
+<script>
+(function () {
+  var SOUND = '1.mp3';
+  var sound = document.getElementById('uiSound');
+  var fallback = null;
+
+  function playClick() {
+    var a = sound;
+    if (!a) {
+      if (!fallback) fallback = new Audio(SOUND);
+      a = fallback;
+    }
+    try {
+      a.pause();
+      a.currentTime = 0;
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('button, input[type="submit"], input[type="button"], input[type="reset"], [role="button"]')) playClick();
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('button, [role="button"]')) playClick();
+  }, true);
+})();
+</script>
 </body>
 </html>
+<!-- （注：内容由AI生成） -->
