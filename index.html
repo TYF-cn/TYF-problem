@@ -6,268 +6,7 @@
 <title>Problem Reports</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="alternate icon" type="image/png" href="favicon.png">
-<style>
-  :root{
-    --ink:#0f172a;
-    --ink-2:#475569;
-    --ink-3:#94a3b8;
-    --line:#e2e8f0;
-    --bg:#f4f6fb;
-    --card:#ffffff;
-    --accent:#4f46e5;
-    --accent-2:#6366f1;
-    --ok:#059669;
-    --warn:#b45309;
-    --danger:#dc2626;
-    --radius:16px;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    color:var(--ink);
-    background:
-      radial-gradient(900px 420px at 12% -10%, rgba(99,102,241,.16), transparent 60%),
-      radial-gradient(760px 380px at 92% 0%, rgba(14,165,233,.12), transparent 62%),
-      var(--bg);
-    min-height:100vh;
-    -webkit-font-smoothing:antialiased;
-  }
-  .topbar{
-    position:sticky;top:0;z-index:20;
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding:14px 20px;
-    background:rgba(255,255,255,.78);
-    backdrop-filter:blur(12px);
-    border-bottom:1px solid rgba(226,232,240,.9);
-  }
-  .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.2px;}
-  .brand-logo{
-    width:26px;height:26px;flex:0 0 auto;display:inline-flex;
-    filter:drop-shadow(0 3px 8px rgba(79,70,229,.32));
-  }
-  .brand-logo img{display:block;width:100%;height:100%;}
-  .brand-text{font-size:16px;}
-  .top-right{display:flex;align-items:center;gap:10px;}
-  .badge{
-    display:inline-flex;align-items:center;gap:6px;
-    font-size:12px;line-height:1;
-    padding:8px 11px;border-radius:999px;
-    border:1px solid var(--line);background:#fff;color:var(--ink-2);
-    white-space:nowrap;
-  }
-  .badge .pip{width:7px;height:7px;border-radius:50%;background:var(--ink-3);}
-  .badge.server{color:#065f46;border-color:#a7f3d0;background:#ecfdf5;}
-  .badge.server .pip{background:var(--ok);}
-  .badge.local{color:#92400e;border-color:#fde68a;background:#fffbeb;}
-  .badge.local .pip{background:#f59e0b;}
-  .badge.cloud{color:#1e40af;border-color:#bfdbfe;background:#eff6ff;}
-  .badge.cloud .pip{background:#2563eb;}
-
-  main{max-width:760px;margin:0 auto;padding:34px 20px 80px;}
-  h1{font-size:30px;line-height:1.28;margin:6px 0 10px;letter-spacing:-.3px;}
-  .sub{margin:0 0 26px;color:var(--ink-2);font-size:15px;line-height:1.7;}
-
-  .card{
-    background:var(--card);
-    border:1px solid rgba(226,232,240,.95);
-    border-radius:var(--radius);
-    box-shadow:0 12px 30px -22px rgba(15,23,42,.35);
-    padding:22px;
-  }
-  label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:18px;}
-  label:last-of-type{margin-bottom:14px;}
-  .field-label{display:block;margin-bottom:8px;color:var(--ink-2);font-size:13px;font-weight:600;}
-  .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;}
-  .duo label{margin-bottom:0;}
-  .ver{margin:-2px 0 18px;}
-  .hint{margin:-4px 0 14px;color:var(--ink-3);font-size:12.5px;line-height:1.65;}
-  .ver .hint{margin:8px 0 0;}
-  .item-ver{
-    font-size:12px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;
-    padding:4px 8px;border-radius:7px;white-space:nowrap;
-  }
-  input[type="text"],textarea,select{
-    width:100%;display:block;margin-top:8px;
-    font:inherit;font-size:15px;font-weight:400;color:var(--ink);
-    background:#fbfcfe;
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:13px 14px;
-    outline:none;
-    transition:border-color .16s, box-shadow .16s, background .16s;
-  }
-  select{
-    padding-right:38px;
-    appearance:none;-webkit-appearance:none;-moz-appearance:none;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;
-    background-position:right 14px center;
-    cursor:pointer;
-  }
-  input[type="text"]::placeholder,textarea::placeholder{color:#a8b3c4;}
-  input[type="text"]:focus,textarea:focus,select:focus{
-    background-color:#fff;border-color:#c7d2fe;box-shadow:0 0 0 4px rgba(79,70,229,.12);
-  }
-  textarea{resize:vertical;min-height:150px;line-height:1.72;}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
-  .counter{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
-  .counter.warn{color:var(--warn);}
-  button{font:inherit;cursor:pointer;border:none;background:none;}
-  .primary{
-    padding:12px 24px;border-radius:12px;color:#fff;font-weight:600;font-size:15px;
-    background:linear-gradient(135deg,var(--accent),var(--accent-2));
-    box-shadow:0 10px 22px -12px rgba(79,70,229,.9);
-    transition:transform .12s, box-shadow .16s, opacity .16s;
-  }
-  .primary:hover{transform:translateY(-1px);box-shadow:0 14px 26px -12px rgba(79,70,229,.95);}
-  .primary:active{transform:translateY(0);}
-  .primary[disabled]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none;}
-  .ghost{
-    padding:9px 14px;border-radius:10px;font-size:13px;color:var(--ink-2);
-    border:1px solid var(--line);background:#fff;
-  }
-  .ghost:hover{border-color:#cbd5e1;background:#f8fafc;}
-  .err{min-height:18px;margin:12px 0 0;font-size:13px;color:var(--danger);}
-  .hidden{display:none !important;}
-
-  .ok{padding:30px 24px;text-align:center;}
-  .ok-icon{
-    width:52px;height:52px;margin:0 auto 14px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    background:#ecfdf5;color:var(--ok);font-size:26px;font-weight:700;
-  }
-  .ok h3{margin:0 0 8px;font-size:19px;}
-  .ok p{margin:0 0 6px;color:var(--ink-2);font-size:14px;line-height:1.7;}
-  .ok .no{
-    display:inline-block;margin:14px 0 18px;padding:7px 12px;border-radius:9px;
-    background:#f1f5f9;color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums;
-  }
-
-  .adminhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px;}
-  .adminhead h2{margin:0;font-size:20px;letter-spacing:-.2px;}
-  .adminhead .num{color:var(--accent);font-variant-numeric:tabular-nums;}
-
-  .item{
-    background:var(--card);border:1px solid rgba(226,232,240,.95);
-    border-radius:14px;padding:16px 18px;margin-bottom:12px;
-    box-shadow:0 10px 24px -22px rgba(15,23,42,.4);
-  }
-  .item-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
-  .item-no{
-    font-size:12px;color:#4338ca;background:#eef2ff;border:1px solid #e0e7ff;
-    padding:4px 8px;border-radius:7px;font-variant-numeric:tabular-nums;
-  }
-  .item-name{font-size:13px;font-weight:600;color:var(--ink);}
-  .item-proj{
-    font-size:12px;color:#0f766e;background:#f0fdfa;border:1px solid #ccfbf1;
-    padding:4px 8px;border-radius:7px;white-space:nowrap;
-  }
-  .item-time{font-size:12px;color:var(--ink-3);margin-left:auto;font-variant-numeric:tabular-nums;}
-  .item-body{
-    font-size:15px;line-height:1.75;color:#1e293b;
-    white-space:pre-wrap;word-break:break-word;
-    padding:2px 0 12px;
-  }
-  .item-foot{display:flex;justify-content:flex-end;}
-  .done{
-    padding:8px 15px;border-radius:10px;font-size:13px;font-weight:600;
-    color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;
-  }
-  .done:hover{background:#d1fae5;}
-  .done[disabled]{opacity:.6;cursor:not-allowed;}
-
-  .empty{
-    text-align:center;color:var(--ink-3);font-size:14px;
-    border:1px dashed #dbe3ee;border-radius:14px;padding:44px 20px;background:rgba(255,255,255,.6);
-  }
-
-
-  .logs{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);}
-  .logs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
-  .logs-head h3{margin:0;font-size:16px;}
-  .logs-actions{display:flex;gap:8px;}
-  .log-list{display:flex;flex-direction:column;gap:8px;}
-  .log-line{
-    background:#fff;border:1px solid rgba(226,232,240,.95);border-radius:11px;
-    padding:11px 14px;font-size:12.5px;line-height:1.75;color:var(--ink-2);
-    word-break:break-word;
-  }
-  .log-line strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;}
-  .log-where{color:var(--ink-3);}
-  .log-empty{text-align:center;color:var(--ink-3);font-size:13.5px;border:1px dashed #dbe3ee;border-radius:12px;padding:26px 16px;}
-
-  .toast{
-    position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);
-    background:#0f172a;color:#fff;font-size:13.5px;
-    padding:11px 18px;border-radius:11px;
-    box-shadow:0 18px 34px -18px rgba(15,23,42,.9);
-    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
-    max-width:88vw;
-  }
-  .toast.show{opacity:1;transform:translate(-50%,0);}
-
-  .adminlink{
-    display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:10px;
-    border:1px solid var(--line);background:#fff;color:var(--ink-2);
-    font-size:12.5px;font-weight:600;letter-spacing:.1px;
-    transition:border-color .16s,color .16s,box-shadow .16s,transform .12s;
-  }
-  .adminlink svg{width:13px;height:13px;}
-  .adminlink:hover{border-color:#c7d2fe;color:var(--accent);box-shadow:0 8px 18px -14px rgba(79,70,229,.9);}
-  .adminlink:active{transform:translateY(1px);}
-  .langbtn{min-width:46px;justify-content:center;font-weight:700;letter-spacing:0;}
-
-  .auth-wrap{display:flex;justify-content:center;padding:6px 0 50px;}
-  .auth-card{
-    width:100%;max-width:418px;background:#fff;border:1px solid rgba(226,232,240,.95);
-    border-radius:22px;padding:34px 32px 28px;text-align:center;
-    box-shadow:0 30px 70px -46px rgba(15,23,42,.6), 0 2px 10px -6px rgba(15,23,42,.08);
-  }
-  .auth-icon{
-    width:56px;height:56px;margin:0 auto 16px;border-radius:17px;
-    display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(150deg,#eef2ff,#e0e7ff);color:var(--accent);
-    box-shadow:inset 0 1px 0 #fff, 0 10px 22px -16px rgba(79,70,229,.9);
-  }
-  .auth-icon svg{width:24px;height:24px;}
-  .auth-title{margin:0 0 7px;font-size:21px;letter-spacing:-.3px;}
-  .auth-sub{margin:0 0 24px;font-size:13px;color:var(--ink-3);line-height:1.6;}
-  .auth-field{display:block;text-align:left;margin-bottom:14px;}
-  .auth-field .field-label{display:block;margin-bottom:7px;}
-  .auth-field input{
-    width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
-    background:#fff;font-size:14px;color:var(--ink);
-    transition:border-color .16s,box-shadow .16s;
-  }
-  .auth-field input:focus{outline:none;border-color:#c7d2fe;box-shadow:0 0 0 4px rgba(79,70,229,.12);}
-  .auth-submit{width:100%;margin-top:6px;padding:13px 20px;font-size:15px;}
-  .auth-err{margin:12px 0 0;min-height:18px;text-align:left;font-size:12.5px;}
-  .auth-note{margin:20px 0 0;font-size:11.5px;color:#a8b3c4;line-height:1.6;}
-
-  @media (max-width:560px){
-    .auth-card{padding:26px 20px 22px;border-radius:18px;}
-    .adminlink{padding:7px 10px;font-size:12px;}
-    .topbar{padding:12px 14px;gap:8px;}
-    .top-right{gap:6px;}
-    #adminLink span{display:none;}
-    #adminLink{padding:8px 10px;}
-    .langbtn{min-width:38px;padding:7px 8px;}
-    .adminhead{flex-wrap:wrap;gap:8px;}
-    .adminhead h2{font-size:17px;}
-    .logs-actions{flex-wrap:wrap;}
-    .log-where{word-break:break-all;}
-    .badge{padding:6px 9px;font-size:11px;gap:5px;}
-    .brand-text{font-size:14px;}
-    .brand{gap:7px;}
-    .brand-logo{width:23px;height:23px;}
-    h1{font-size:25px;}
-    main{padding:24px 16px 64px;}
-    .card{padding:18px;}
-    .duo{grid-template-columns:1fr;gap:18px;}
-    .item-time{margin-left:0;width:100%;}
-  }
-</style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
 
@@ -279,14 +18,13 @@
   <div class="top-right">
     <span id="modeBadge" class="badge"><span class="pip"></span><span id="modeText">Connecting</span></span>
     <button id="langBtn" class="adminlink langbtn" type="button">中文</button>
-    <button id="adminLink" class="adminlink" type="button">
+    <a id="adminLink" class="adminlink" href="adminsign/">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="4" y="10" width="16" height="10" rx="2.4"></rect>
         <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
       </svg>
       <span data-i18n="nav.admin">Admin sign in</span>
-    </button>
-    <button id="backBtn" class="ghost hidden" type="button" data-i18n="nav.back">返回提交</button>
+    </a>
   </div>
 </header>
 
@@ -318,7 +56,7 @@
           <option value="" data-i18n="submit.versionPick">Pick a version</option>
         </select>
         <input id="versionText" type="text" maxlength="30" autocomplete="off" class="hidden" placeholder="1.0.0" data-i18n-ph="submit.versionPh">
-        <span id="verNote" class="hint hidden" data-i18n="submit.verNote">Not on Modrinth yet, type it by hand.</span>
+        <span id="verNote" class="hint hidden" data-i18n="submit.verNote">Not on Modrinth yet, type the version by hand.</span>
       </div>
 
       <p id="otherHint" class="hint hidden" data-i18n="submit.otherHint">If it is another project, put the mod version in the box below.</p>
@@ -346,267 +84,19 @@
 
   </section>
 
-  <section id="viewLogin" class="hidden">
-    <div class="auth-wrap">
-      <div class="auth-card">
-        <div class="auth-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="4" y="10" width="16" height="10" rx="2.4"></rect>
-            <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-            <circle cx="12" cy="15" r="1.2"></circle>
-          </svg>
-        </div>
-        <h1 class="auth-title" data-i18n="login.title">Admin sign in</h1>
-        <p class="auth-sub" data-i18n="login.sub">Site owner only. Use the admin account to open the desk.</p>
-        <form id="loginForm" novalidate>
-          <label class="auth-field" for="email">
-            <span class="field-label" data-i18n="login.email">Email</span>
-            <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
-          </label>
-          <label class="auth-field" for="password">
-            <span class="field-label" data-i18n="login.pass">Password</span>
-            <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
-          </label>
-          <button id="loginBtn" class="primary auth-submit" type="submit" data-i18n="login.signin">Sign in</button>
-          <p id="loginErr" class="err auth-err" role="alert"></p>
-        </form>
-        <p class="auth-note" data-i18n="login.note">Only the site owner holds an account. Anyone else sees nothing behind this page.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="viewAdmin" class="hidden">
-    <div class="adminhead">
-      <h2><span data-i18n="admin.title">后台 · 待处理</span> <span id="pendingCount" class="num">0</span> <span data-i18n="admin.unit">条</span></h2>
-      <div class="logs-actions">
-        <span id="whoami" class="log-where"></span>
-        <button id="refreshBtn" class="ghost" type="button" data-i18n="admin.refresh">刷新</button>
-        <button id="logoutBtn" class="ghost" type="button" data-i18n="admin.logout">退出登录</button>
-      </div>
-    </div>
-    <div id="list"></div>
-    <div id="emptyState" class="empty hidden" data-i18n="admin.empty">暂时没有待处理的报告</div>
-    <p class="foot" data-i18n="admin.foot">点「已处理」会把这条报告从后台删掉，删掉之后找不回来。</p>
-
-    <div class="logs">
-      <div class="logs-head">
-        <h3 data-i18n="admin.logsTitle">操作日志</h3>
-        <div class="logs-actions">
-          <button id="logRefresh" class="ghost" type="button" data-i18n="admin.logRefresh">刷新日志</button>
-          <button id="logDownload" class="ghost" type="button" data-i18n="admin.logDownload">下载日志</button>
-        </div>
-      </div>
-      <div id="logList" class="log-list"></div>
-      <div id="logEmpty" class="log-empty hidden" data-i18n="admin.logEmpty">还没有处理记录</div>
-    </div>
-  </section>
-
 </main>
 
+<audio id="uiSound" src="1.mp3" preload="auto"></audio>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/common.js"></script>
 <script>
 (function () {
-  var SESSION_KEY = 'tyf_admin_session';
-  var LS_KEY = 'tyf_problem_reports_v1';
-  var LS_LOG_KEY = 'tyf_problem_logs_v1';
-  var MAX_LEN = 500;
-  var MAX_NAME = 20;
-  var LANG_KEY = 'tyf_lang';
-  var lang = 'en';
-  try {
-    var savedLang = localStorage.getItem(LANG_KEY);
-    if (savedLang === 'en' || savedLang === 'zh') lang = savedLang;
-  } catch (e) {}
-
-  var I18N = {
-    en: {
-      'brand': 'Problem Reports',
-      'nav.admin': 'Admin sign in',
-      'nav.back': 'Back to form',
-      'submit.title': 'Report a problem',
-      'submit.sub': "Describe what you were doing, what you clicked and what went wrong. Your report goes straight to the support desk and disappears from the list once it's handled.",
-      'submit.project': 'Which project',
-      'proj.more': 'More Japanese',
-      'proj.tmpj': 'TMPJ',
-      'proj.other': 'Other',
-      'submit.version': 'Which version',
-      'submit.versionPick': 'Pick a version',
-      'submit.versionPh': 'e.g. 1.0.0-rc.1',
-      'submit.verNote': 'Not on Modrinth yet, type the version by hand.',
-      'submit.otherHint': 'If it is not one of the two mods, put the mod version in the box below.',
-      'submit.name': 'Nickname (optional)',
-      'submit.namePh': 'What should I call you',
-      'submit.what': 'What happened',
-      'submit.whatPh': 'For example: I hit Start and nothing happened, and the log showed a red error line...',
-      'submit.send': 'Send',
-      'submit.sending': 'Sending...',
-      'ok.title': 'Got it',
-      'ok.text': "Your report is in the queue. It will be removed from the list once it's handled.",
-      'ok.no': 'Report ',
-      'ok.again': 'Send another',
-      'login.title': 'Admin sign in',
-      'login.sub': 'Site owner only. Use the admin account to open the desk.',
-      'login.email': 'Email',
-      'login.pass': 'Password',
-      'login.signin': 'Sign in',
-      'login.signing': 'Signing in...',
-      'login.note': 'Only the site owner holds an account. Anyone else sees nothing behind this page.',
-      'err.empty': 'Please write something first.',
-      'err.long': 'Too long. Keep it under ' + MAX_LEN + ' characters.',
-      'err.send': "Couldn't send it. Check your connection and try again.",
-      'err.fill': 'Fill in both fields.',
-      'err.bad': 'Wrong email or password.',
-      'err.signin': 'Sign in failed: ',
-      'badge.cloud': 'Cloud sync',
-      'badge.local': 'Local only',
-      'badge.server': 'Shared',
-      'badge.connecting': 'Connecting',
-      'admin.title': 'Admin desk ·',
-      'admin.unit': 'open',
-      'admin.refresh': 'Refresh',
-      'admin.logout': 'Sign out',
-      'admin.logRefresh': 'Refresh log',
-      'admin.logDownload': 'Download log',
-      'admin.empty': 'Nothing waiting to be handled',
-      'admin.foot': 'Handling a report deletes it from the desk, and a deleted report never comes back.',
-      'admin.logsTitle': 'Activity log',
-      'admin.logEmpty': 'No handled reports yet',
-      'admin.anon': 'Anonymous',
-      'admin.done': 'Handled',
-      'admin.doing': 'Handling...',
-      'admin.toastLoad': 'Could not load the list. Hit refresh.',
-      'admin.toastDone': 'Handled. Report #',
-      'admin.toastDoneTail': ' removed',
-      'admin.toastLogFail': 'Handled, but the log did not reach the cloud.',
-      'admin.toastDelFail': 'Delete failed. Try again.',
-      'admin.toastLogout': 'Signed out',
-      'admin.toastRefreshFail': 'Refresh failed',
-      'admin.toastLogReadFail': 'Could not read the log',
-      'admin.logReport': 'Report #',
-      'admin.logWhere': 'at ',
-      'admin.logContent': 'Text: ',
-      'admin.logAdmin': 'account ',
-      'admin.version': 'v ',
-      'admin.logHead': 'Problem reports · activity log (local time ',
-      'admin.logHeadTail': ')',
-      'admin.logExport': 'Exported: '
-    },
-    zh: {
-      'brand': '问题报告',
-      'nav.admin': '管理员登录',
-      'nav.back': '返回提交',
-      'submit.title': '提交问题报告',
-      'submit.sub': '说明你当时在做什么、点了哪里、出了什么问题。报告会直接送到我这里，处理完之后它会从列表里消失。',
-      'submit.project': '选择项目',
-      'proj.more': 'More Japanese',
-      'proj.tmpj': 'TMPJ',
-      'proj.other': '其他',
-      'submit.version': '模组版本',
-      'submit.versionPick': '选择版本',
-      'submit.versionPh': '例如 1.0.0-rc.1',
-      'submit.verNote': '这个模组还没在 Modrinth 上架，手动填一下版本号。',
-      'submit.otherHint': '如果不是这两个模组，最好在下面的内容里写上模组版本号。',
-      'submit.name': '昵称（可不填）',
-      'submit.namePh': '我该怎么称呼你',
-      'submit.what': '发生了什么',
-      'submit.whatPh': '例如：我点了开始按钮之后没有反应，日志里有一行红色报错……',
-      'submit.send': '发送',
-      'submit.sending': '发送中…',
-      'ok.title': '收到了',
-      'ok.text': '报告已经进队列，处理完之后会从列表里移除。',
-      'ok.no': '报告 ',
-      'ok.again': '再发一条',
-      'login.title': '管理员登录',
-      'login.sub': '仅站主可用，用管理员账号才能打开后台。',
-      'login.email': '邮箱',
-      'login.pass': '密码',
-      'login.signin': '登录',
-      'login.signing': '登录中…',
-      'login.note': '只有站主有账号，其他人进不去这一页后面的内容。',
-      'err.empty': '先写点内容再发。',
-      'err.long': '太长了，控制在 ' + MAX_LEN + ' 字以内。',
-      'err.send': '没发出去，检查一下网络再试一次。',
-      'err.fill': '两个框都要填。',
-      'err.bad': '邮箱或密码不对。',
-      'err.signin': '登录失败：',
-      'badge.cloud': '云端同步',
-      'badge.local': '仅本机',
-      'badge.server': '共享',
-      'badge.connecting': '连接中',
-      'admin.title': '后台 · 待处理',
-      'admin.unit': '条',
-      'admin.refresh': '刷新',
-      'admin.logout': '退出登录',
-      'admin.logRefresh': '刷新日志',
-      'admin.logDownload': '下载日志',
-      'admin.empty': '暂时没有待处理的报告',
-      'admin.foot': '点「已处理」会把这条报告从后台删掉，删掉之后找不回来。',
-      'admin.logsTitle': '操作日志',
-      'admin.logEmpty': '还没有处理记录',
-      'admin.anon': '匿名',
-      'admin.done': '已处理',
-      'admin.doing': '处理中…',
-      'admin.toastLoad': '读取失败，请点刷新重试',
-      'admin.toastDone': '已处理，报告 #',
-      'admin.toastDoneTail': ' 已移除',
-      'admin.toastLogFail': '已处理，但日志没写进云端',
-      'admin.toastDelFail': '删除失败，请重试',
-      'admin.toastLogout': '已退出登录',
-      'admin.toastRefreshFail': '刷新失败',
-      'admin.toastLogReadFail': '日志读取失败',
-      'admin.logReport': '报告 #',
-      'admin.logWhere': '位置 ',
-      'admin.logContent': '内容：',
-      'admin.logAdmin': '账号 ',
-      'admin.version': '版本 ',
-      'admin.logHead': '问题报告 · 处理日志（本地时间 ',
-      'admin.logHeadTail': '）',
-      'admin.logExport': '导出时间：'
-    }
-  };
-
-  var VER_SLUG = { 'more-japanese': 'more-japanese', 'tmpj': 'tmpj' };
-
-  var PROJ_LABEL = {
-    'more-japanese': 'More Japanese',
-    'tmpj': 'TMPJ',
-    'other': '其他'
-  };
-
-  function nameOf(n) {
-    return (!n || n === '匿名') ? T('admin.anon') : n;
-  }
-
-  function projName(id) {
-    if (id === 'other') return T('proj.other');
-    return PROJ_LABEL[id] || T('proj.other');
-  }
-
-  var CLOUD = {
-    url: 'https://izcvedjlxacmfwcmdwfu.supabase.co',
-    key: 'sb_publishable_twCNbe7w1sq49OD0Y85mcA_gZp3uXya'
-  };
-
-  var state = { mode: 'local', view: 'submit', reports: [], logs: [], busy: false, token: '', refreshToken: '', exp: 0, email: '', lastNo: 0 };
+  var TYF = window.TYF;
+  var MAX_LEN = TYF.MAX_LEN;
+  var MAX_NAME = TYF.MAX_NAME;
 
   var el = {
-    brandText: document.getElementById('brandText'),
-    badge: document.getElementById('modeBadge'),
-    modeText: document.getElementById('modeText'),
-    backBtn: document.getElementById('backBtn'),
-    adminLink: document.getElementById('adminLink'),
-    langBtn: document.getElementById('langBtn'),
-    viewSubmit: document.getElementById('viewSubmit'),
-    viewLogin: document.getElementById('viewLogin'),
-    viewAdmin: document.getElementById('viewAdmin'),
-    loginForm: document.getElementById('loginForm'),
-    email: document.getElementById('email'),
-    password: document.getElementById('password'),
-    loginBtn: document.getElementById('loginBtn'),
-    loginErr: document.getElementById('loginErr'),
-    whoami: document.getElementById('whoami'),
-    logoutBtn: document.getElementById('logoutBtn'),
     form: document.getElementById('form'),
     name: document.getElementById('name'),
     project: document.getElementById('project'),
@@ -621,56 +111,16 @@
     errMsg: document.getElementById('errMsg'),
     okPanel: document.getElementById('okPanel'),
     okNo: document.getElementById('okNo'),
-    againBtn: document.getElementById('againBtn'),
-    pendingCount: document.getElementById('pendingCount'),
-    refreshBtn: document.getElementById('refreshBtn'),
-    list: document.getElementById('list'),
-    emptyState: document.getElementById('emptyState'),
-    logList: document.getElementById('logList'),
-    logEmpty: document.getElementById('logEmpty'),
-    logRefresh: document.getElementById('logRefresh'),
-    logDownload: document.getElementById('logDownload'),
-    toast: document.getElementById('toast')
+    againBtn: document.getElementById('againBtn')
   };
 
-  function versionCacheRead(slug) {
-    try {
-      var raw = localStorage.getItem('tyf_ver_' + slug);
-      if (!raw) return null;
-      var obj = JSON.parse(raw);
-      if (!obj || !obj.t || Date.now() - obj.t > 86400000) return null;
-      return Array.isArray(obj.v) ? obj.v : null;
-    } catch (e) { return null; }
-  }
-
-  function versionCacheWrite(slug, list) {
-    try { localStorage.setItem('tyf_ver_' + slug, JSON.stringify({ t: Date.now(), v: list })); } catch (e) {}
-  }
-
-  function loadVersions(slug) {
-    var hit = versionCacheRead(slug);
-    if (hit) return Promise.resolve(hit);
-    return fetch('https://api.modrinth.com/v2/project/' + slug + '/version', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (list) {
-        var out = [], seen = {};
-        (Array.isArray(list) ? list : []).forEach(function (v) {
-          var n = String(v.version_number || '').trim();
-          var k = n.toLowerCase();
-          if (!n || seen[k]) return;
-          seen[k] = 1;
-          out.push(n);
-        });
-        out = out.slice(0, 40);
-        if (out.length) versionCacheWrite(slug, out);
-        return out;
-      })
-      .catch(function () { return []; });
-  }
+  var busy = false;
+  var lastNo = 0;
 
   function syncVersion() {
     var proj = el.project.value;
-    var slug = VER_SLUG[proj];
+    var slug = TYF.VER_SLUG[proj];
+    el.version.textContent = '';
     if (!slug) {
       el.verWrap.classList.add('hidden');
       el.otherHint.classList.remove('hidden');
@@ -681,12 +131,11 @@
     el.version.classList.remove('hidden');
     el.versionText.classList.add('hidden');
     el.verNote.classList.add('hidden');
-    el.version.textContent = '';
     var first = document.createElement('option');
     first.value = '';
-    first.textContent = T('submit.versionPick');
+    first.textContent = TYF.T('submit.versionPick');
     el.version.appendChild(first);
-    loadVersions(slug).then(function (list) {
+    TYF.loadVersions(slug).then(function (list) {
       if (el.project.value !== proj) return;
       if (!list.length) {
         el.version.classList.add('hidden');
@@ -704,584 +153,25 @@
   }
 
   function versionValue() {
-    if (!VER_SLUG[el.project.value]) return '';
+    if (!TYF.VER_SLUG[el.project.value]) return '';
     if (!el.version.classList.contains('hidden')) return el.version.value || '';
     return el.versionText.value.trim().slice(0, 30);
   }
 
-  function T(key) {
-    var dict = I18N[lang] || I18N.en;
-    return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : I18N.en[key];
+  function refreshText() {
+    el.sendBtn.textContent = busy ? TYF.T('submit.sending') : TYF.T('submit.send');
+    var n = el.content.value.length;
+    el.counter.textContent = n + ' / ' + MAX_LEN;
+    el.counter.classList.toggle('warn', n >= MAX_LEN);
+    if (el.version.options.length) el.version.options[0].textContent = TYF.T('submit.versionPick');
+    if (lastNo) el.okNo.textContent = TYF.T('ok.no') + '#' + TYF.pad(lastNo);
   }
 
-  function applyLang() {
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-    var i;
-    var nodes = document.querySelectorAll('[data-i18n]');
-    for (i = 0; i < nodes.length; i++) nodes[i].textContent = T(nodes[i].getAttribute('data-i18n'));
-    var phs = document.querySelectorAll('[data-i18n-ph]');
-    for (i = 0; i < phs.length; i++) phs[i].setAttribute('placeholder', T(phs[i].getAttribute('data-i18n-ph')));
-    el.langBtn.textContent = lang === 'zh' ? 'EN' : '中文';
-    el.langBtn.setAttribute('aria-label', lang === 'zh' ? 'Switch to English' : '切换到中文');
-    el.sendBtn.textContent = state.busy ? T('submit.sending') : T('submit.send');
-    el.loginBtn.textContent = T('login.signin');
-    if (el.version.options.length) el.version.options[0].textContent = T('submit.versionPick');
-    if (state.lastNo) el.okNo.textContent = T('ok.no') + '#' + pad(state.lastNo);
-    el.brandText.textContent = T('brand');
-    setBadge();
-    if (state.view === 'admin') {
-      el.list.textContent = '';
-      renderList();
-      renderLogs(state.logs);
-    }
-  }
-
-  function setLang(next) {
-    lang = next === 'zh' ? 'zh' : 'en';
-    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
-    applyLang();
-  }
-
-  function toast(text) {
-    el.toast.textContent = text;
-    el.toast.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function () { el.toast.classList.remove('show'); }, 2400);
-  }
-
-  function pad(n) { return String(n).padStart(4, '0'); }
-  function pad2(n) { return String(n).padStart(2, '0'); }
-
-  function fmtTime(iso) {
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    function p(x) { return String(x).padStart(2, '0'); }
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
-      ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-  }
-
-  function setBadge() {
-    if (state.mode === 'cloud') {
-      el.badge.className = 'badge cloud';
-      el.modeText.textContent = T('badge.cloud');
-      return;
-    }
-    if (state.mode === 'server') {
-      el.badge.className = 'badge server';
-      el.modeText.textContent = T('badge.server');
-    } else {
-      el.badge.className = 'badge local';
-      el.modeText.textContent = T('badge.local');
-    }
-  }
-
-  function api(path, opts) {
-    return fetch(path, opts).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      if (r.status === 204) return null;
-      return r.json();
-    });
-  }
-
-  function cloudReady() {
-    return !!(CLOUD.url && CLOUD.key);
-  }
-
-  function cloudFetch(path, opts) {
-    var o = opts || {};
-    var headers = {
-      'apikey': CLOUD.key,
-      'Authorization': 'Bearer ' + CLOUD.key
-    };
-    if (o.body) headers['Content-Type'] = 'application/json';
-    if (o.headers) {
-      for (var k in o.headers) { headers[k] = o.headers[k]; }
-    }
-    return fetch(CLOUD.url.replace(/\/+$/, '') + '/rest/v1/' + path, {
-      method: o.method || 'GET',
-      headers: headers,
-      body: o.body
-    }).then(function (r) {
-      if (!r.ok) {
-        return r.text().then(function (t) {
-          throw new Error('HTTP ' + r.status + ' ' + t.slice(0, 120));
-        });
-      }
-      if (r.status === 204) return null;
-      return r.text().then(function (t) {
-        return t ? JSON.parse(t) : null;
-      });
-    });
-  }
-
-  function authHeaders() {
-    return { 'apikey': CLOUD.key, 'Content-Type': 'application/json' };
-  }
-
-  function saveSession(d) {
-    state.token = d.access_token || '';
-    state.refreshToken = d.refresh_token || '';
-    state.exp = Date.now() + (d.expires_in || 3600) * 1000;
-    state.email = (d.user && d.user.email) || state.email || '';
-    try {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-        t: state.token, r: state.refreshToken, e: state.exp, m: state.email
-      }));
-    } catch (e) {}
-  }
-
-  function loadSession() {
-    try {
-      var raw = sessionStorage.getItem(SESSION_KEY);
-      if (!raw) return false;
-      var o = JSON.parse(raw);
-      state.token = o.t || '';
-      state.refreshToken = o.r || '';
-      state.exp = o.e || 0;
-      state.email = o.m || '';
-      return !!state.token;
-    } catch (e) { return false; }
-  }
-
-  function clearSession() {
-    state.token = '';
-    state.refreshToken = '';
-    state.exp = 0;
-    state.email = '';
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
-  }
-
-  function authLogin(email, pass) {
-    return fetch(CLOUD.url.replace(/\/+$/, '') + '/auth/v1/token?grant_type=password', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({ email: email, password: pass })
-    }).then(function (r) {
-      return r.text().then(function (t) {
-        var d = null;
-        try { d = t ? JSON.parse(t) : null; } catch (e) {}
-        if (!r.ok) {
-          var msg = (d && (d.error_description || d.msg || d.message)) || ('HTTP ' + r.status);
-          throw new Error(msg);
-        }
-        saveSession(d || {});
-        return d;
-      });
-    });
-  }
-
-  function authRefresh() {
-    if (!state.refreshToken) return Promise.reject(new Error('no session'));
-    return fetch(CLOUD.url.replace(/\/+$/, '') + '/auth/v1/token?grant_type=refresh_token', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({ refresh_token: state.refreshToken })
-    }).then(function (r) {
-      if (!r.ok) throw new Error('refresh failed');
-      return r.json();
-    }).then(function (d) {
-      saveSession(d);
-      return d;
-    });
-  }
-
-  function adminFetch(path, opts) {
-    var o = opts || {};
-    function run() {
-      var headers = { 'apikey': CLOUD.key, 'Authorization': 'Bearer ' + state.token };
-      if (o.body) headers['Content-Type'] = 'application/json';
-      if (o.headers) { for (var k in o.headers) headers[k] = o.headers[k]; }
-      return fetch(CLOUD.url.replace(/\/+$/, '') + '/rest/v1/' + path, {
-        method: o.method || 'GET',
-        headers: headers,
-        body: o.body
-      });
-    }
-    var warm = Date.now() > state.exp - 60000 ? authRefresh().catch(function () {}) : Promise.resolve();
-    return warm.then(run).then(function (r) {
-      if (r.status === 401) return authRefresh().then(run);
-      return r;
-    }).then(function (r) {
-      if (r.status === 401) throw new Error('SESSION_EXPIRED');
-      if (!r.ok) {
-        return r.text().then(function (t) {
-          throw new Error('HTTP ' + r.status + ' ' + t.slice(0, 120));
-        });
-      }
-      if (r.status === 204) return null;
-      return r.text().then(function (t) { return t ? JSON.parse(t) : null; });
-    });
-  }
-
-  function localRead() {
-    try {
-      var raw = localStorage.getItem(LS_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch (e) { return []; }
-  }
-
-  function localWrite(list) {
-    localStorage.setItem(LS_KEY, JSON.stringify(list));
-  }
-
-  function staticHost() {
-    var h = location.hostname;
-    return /\.(github|gitlab)\.io$/.test(h) || /\.(netlify|vercel)\.app$/.test(h) || /\.pages\.dev$/.test(h);
-  }
-
-  function detectMode() {
-    if (cloudReady()) {
-      state.mode = 'cloud';
-      setBadge();
-      return Promise.resolve();
-    }
-    if (location.protocol === 'file:' || staticHost()) {
-      state.mode = 'local';
-      setBadge();
-      return Promise.resolve();
-    }
-    return fetch('api/health', { cache: 'no-store' }).then(function (r) {
-      if (r.ok) state.mode = 'server';
-    }).catch(function () {}).then(function () {
-      setBadge();
-    });
-  }
-
-  function loadReports() {
-    if (state.mode === 'cloud') {
-      return adminFetch('reports?select=id,no,project,version,name,content,time&order=time.desc').then(function (list) {
-        state.reports = Array.isArray(list) ? list : [];
-      });
-    }
-    if (state.mode === 'server') {
-      return api('api/reports').then(function (list) {
-        state.reports = Array.isArray(list) ? list : [];
-      });
-    }
-    state.reports = localRead();
-    return Promise.resolve();
-  }
-
-  function createReport(name, content, project, version) {
-    if (state.mode === 'cloud') {
-      return cloudFetch('rpc/submit_report', {
-        method: 'POST',
-        body: JSON.stringify({ p_name: name, p_content: content, p_project: project, p_version: version || null })
-      }).then(function (rows) {
-        return Array.isArray(rows) ? rows[0] : rows;
-      });
-    }
-    if (state.mode === 'server') {
-      return api('api/reports', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name, content: content, project: project })
-      });
-    }
-    var list = localRead();
-    var maxNo = list.reduce(function (m, it) { return Math.max(m, it.no || 0); }, 0);
-    var item = {
-      id: 'r' + Date.now() + Math.floor(Math.random() * 1000),
-      no: maxNo + 1,
-      project: project,
-      version: version || '',
-      name: name,
-      content: content,
-      time: new Date().toISOString()
-    };
-    list.push(item);
-    localWrite(list);
-    return Promise.resolve(item);
-  }
-
-  function deleteReport(id) {
-    if (state.mode === 'cloud') {
-      return adminFetch('reports?id=eq.' + encodeURIComponent(id), {
-        method: 'DELETE',
-        headers: { 'Prefer': 'return=minimal' }
-      });
-    }
-    if (state.mode === 'server') {
-      return api('api/reports/' + encodeURIComponent(id), { method: 'DELETE' });
-    }
-    var list = localRead().filter(function (it) { return it.id !== id; });
-    localWrite(list);
-    return Promise.resolve();
-  }
-
-  function deviceLabel() {
-    var ua = navigator.userAgent;
-    var os = '未知系统';
-    if (/Windows NT 1[01]/.test(ua)) os = 'Windows 10/11';
-    else if (/Windows NT 6\.3/.test(ua)) os = 'Windows 8.1';
-    else if (/Windows NT 6\.1/.test(ua)) os = 'Windows 7';
-    else if (/Windows/.test(ua)) os = 'Windows';
-    else if (/CrOS/.test(ua)) os = 'ChromeOS';
-    else if (/Android/.test(ua)) os = 'Android';
-    else if (/iPad/.test(ua)) os = 'iPadOS';
-    else if (/iPhone|iPod/.test(ua)) os = 'iOS';
-    else if (/Mac OS X/.test(ua)) os = 'macOS';
-    else if (/Linux/.test(ua)) os = 'Linux';
-    var br = '未知浏览器';
-    if (/HeadlessChrome/.test(ua)) br = 'Chrome 无头';
-    else if (/Edg\//.test(ua)) br = 'Edge';
-    else if (/OPR\/|Opera/.test(ua)) br = 'Opera';
-    else if (/SamsungBrowser/.test(ua)) br = 'Samsung Internet';
-    else if (/MicroMessenger/.test(ua)) br = '微信';
-    else if (/QQBrowser/.test(ua)) br = 'QQ 浏览器';
-    else if (/Firefox\/|FxiOS/.test(ua)) br = 'Firefox';
-    else if (/Chrome\//.test(ua)) br = 'Chrome';
-    else if (/Safari\//.test(ua)) br = 'Safari';
-    else if (/Python-urllib|python-requests|aiohttp|curl|Wget|Go-http-client|okhttp|PostmanRuntime/i.test(ua)) br = '脚本';
-    return br + ' · ' + os;
-  }
-
-  function siteLabel() {
-    return location.host + location.pathname;
-  }
-
-  function localLogRead() {
-    try {
-      var raw = localStorage.getItem(LS_LOG_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch (e) { return []; }
-  }
-
-  function localLogWrite(list) {
-    try { localStorage.setItem(LS_LOG_KEY, JSON.stringify(list)); } catch (e) {}
-  }
-
-  function writeLog(it) {
-    var entry = {
-      action: 'handled',
-      no: it.no || 0,
-      project: it.project || 'other',
-      version: it.version || '',
-      name: it.name || '匿名',
-      content: String(it.content || '').slice(0, 200),
-      site: siteLabel(),
-      device: deviceLabel(),
-      admin: state.email || ''
-    };
-    if (state.mode === 'cloud') {
-      return adminFetch('report_logs', {
-        method: 'POST',
-        headers: { 'Prefer': 'return=representation' },
-        body: JSON.stringify(entry)
-      });
-    }
-    entry.id = 'l' + Date.now() + Math.floor(Math.random() * 1000);
-    entry.time = new Date().toISOString();
-    var list = localLogRead();
-    list.unshift(entry);
-    localLogWrite(list.slice(0, 300));
-    return Promise.resolve();
-  }
-
-  function loadLogs() {
-    if (state.mode === 'cloud') {
-      return adminFetch('report_logs?select=id,time,action,no,project,version,name,content,site,device,admin&order=time.desc&limit=200').then(function (list) {
-        return Array.isArray(list) ? list : [];
-      });
-    }
-    return Promise.resolve(localLogRead());
-  }
-
-  function renderLogs(list) {
-    state.logs = Array.isArray(list) ? list : [];
-    el.logList.textContent = '';
-    el.logEmpty.classList.toggle('hidden', state.logs.length > 0);
-    state.logs.forEach(function (it) {
-      var line = document.createElement('div');
-      line.className = 'log-line';
-
-      var when = document.createElement('strong');
-      when.textContent = fmtTime(it.time);
-      line.appendChild(when);
-
-      line.appendChild(document.createTextNode(' · ' + T('admin.logReport') + pad(it.no || 0) + ' · ' + projName(it.project) + (it.version ? ' · ' + T('admin.version') + it.version : '') + ' · ' + nameOf(it.name)));
-
-      var where = document.createElement('span');
-      where.className = 'log-where';
-      where.textContent = ' · ' + T('admin.logWhere') + (it.site || '—') + (it.device ? ' · ' + it.device : '');
-      line.appendChild(where);
-
-      if (it.admin) {
-        var who = document.createElement('span');
-        who.className = 'log-where';
-        who.textContent = ' · ' + T('admin.logAdmin') + it.admin;
-        line.appendChild(who);
-      }
-
-      if (it.content) {
-        var c = document.createElement('div');
-        c.className = 'log-where';
-        c.textContent = T('admin.logContent') + it.content;
-        line.appendChild(c);
-      }
-
-      el.logList.appendChild(line);
-    });
-  }
-
-  function logText() {
-    var off = -new Date().getTimezoneOffset() / 60;
-    var tz = 'UTC' + (off >= 0 ? '+' : '') + off;
-    var out = [T('admin.logHead') + tz + T('admin.logHeadTail'), T('admin.logExport') + fmtTime(new Date().toISOString()), ''];
-    (state.logs || []).forEach(function (it) {
-      out.push([
-        fmtTime(it.time),
-        '报告 #' + pad(it.no || 0),
-        projName(it.project),
-        it.version || '',
-        nameOf(it.name),
-        T('admin.logWhere') + (it.site || '—'),
-        it.device || '',
-        it.admin || ''
-      ].join('  |  '));
-      if (it.content) out.push('    ' + T('admin.logContent') + it.content);
-    });
-    out.push('');
-    return out.join('\n');
-  }
-
-  function enterAdmin() {
-    state.view = 'admin';
-    el.viewSubmit.classList.add('hidden');
-    el.viewLogin.classList.add('hidden');
-    el.viewAdmin.classList.remove('hidden');
-    el.adminLink.classList.add('hidden');
-    el.whoami.textContent = state.email ? state.email : '';
-    el.backBtn.classList.remove('hidden');
-    el.brandText.textContent = T('brand');
-    setBadge();
-    el.errMsg.textContent = '';
-    el.content.value = '';
-    el.counter.textContent = '0 / ' + MAX_LEN;
-    el.counter.classList.remove('warn');
-    loadReports().then(renderList).catch(function () {
-      toast(T('admin.toastLoad'));
-      renderList();
-    });
-    loadLogs().then(renderLogs).catch(function () {
-      renderLogs([]);
-    });
-    window.scrollTo(0, 0);
-  }
-
-  function exitAdmin() {
-    state.view = 'submit';
-    el.viewAdmin.classList.add('hidden');
-    el.viewLogin.classList.add('hidden');
-    el.viewSubmit.classList.remove('hidden');
-    el.adminLink.classList.remove('hidden');
-    el.backBtn.classList.add('hidden');
-    el.okPanel.classList.add('hidden');
-    el.form.classList.remove('hidden');
-    el.brandText.textContent = T('brand');
-    setBadge();
-    el.sendBtn.textContent = T('submit.send');
-    el.toast.textContent = '';
-    el.content.focus();
-    window.scrollTo(0, 0);
-  }
-
-  function showLogin() {
-    state.view = 'login';
-    el.viewSubmit.classList.add('hidden');
-    el.viewAdmin.classList.add('hidden');
-    el.viewLogin.classList.remove('hidden');
-    el.adminLink.classList.add('hidden');
-    el.backBtn.classList.remove('hidden');
-    el.brandText.textContent = T('brand');
-    el.loginErr.textContent = '';
-    setBadge();
-    el.email.focus();
-    window.scrollTo(0, 0);
-  }
-
-  function renderList() {
-    var list = state.reports.slice().sort(function (a, b) {
-      return new Date(b.time) - new Date(a.time);
-    });
-    el.pendingCount.textContent = String(list.length);
-    el.emptyState.classList.toggle('hidden', list.length > 0);
-    el.list.textContent = '';
-
-    list.forEach(function (it) {
-      var card = document.createElement('div');
-      card.className = 'item';
-
-      var head = document.createElement('div');
-      head.className = 'item-head';
-
-      var no = document.createElement('span');
-      no.className = 'item-no';
-      no.textContent = '#' + pad(it.no || 0);
-
-      var nm = document.createElement('span');
-      nm.className = 'item-name';
-      nm.textContent = nameOf(it.name);
-
-      var pj = document.createElement('span');
-      pj.className = 'item-proj';
-      pj.textContent = projName(it.project);
-
-      var vm = document.createElement('span');
-      vm.className = 'item-ver hidden';
-      vm.textContent = it.version || '';
-
-      var tm = document.createElement('span');
-      tm.className = 'item-time';
-      tm.textContent = fmtTime(it.time);
-
-      head.appendChild(no);
-      head.appendChild(pj);
-      if (it.version) {
-        vm.classList.remove('hidden');
-        head.appendChild(vm);
-      }
-      head.appendChild(nm);
-      head.appendChild(tm);
-
-      var body = document.createElement('div');
-      body.className = 'item-body';
-      body.textContent = it.content;
-
-      var foot = document.createElement('div');
-      foot.className = 'item-foot';
-
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'done';
-      btn.textContent = T('admin.done');
-      btn.addEventListener('click', function () {
-        if (btn.disabled) return;
-        btn.disabled = true;
-        btn.textContent = T('admin.doing');
-        deleteReport(it.id).then(function () {
-          state.reports = state.reports.filter(function (x) { return x.id !== it.id; });
-          renderList();
-          toast(T('admin.toastDone') + pad(it.no || 0) + T('admin.toastDoneTail'));
-          writeLog(it).then(function () {
-            return loadLogs();
-          }).then(renderLogs).catch(function () {
-            toast(T('admin.toastLogFail'));
-          });
-        }).catch(function () {
-          btn.disabled = false;
-          btn.textContent = T('admin.done');
-          toast(T('admin.toastDelFail'));
-        });
-      });
-
-      foot.appendChild(btn);
-      card.appendChild(head);
-      card.appendChild(body);
-      card.appendChild(foot);
-      el.list.appendChild(card);
-    });
-  }
+  TYF.onLang(refreshText);
+  TYF.applyLang();
+  TYF.bindLang();
+  TYF.bindSound();
+  syncVersion();
 
   el.content.addEventListener('input', function () {
     var n = el.content.value.length;
@@ -1290,44 +180,47 @@
     if (el.errMsg.textContent) el.errMsg.textContent = '';
   });
 
+  el.project.addEventListener('change', syncVersion);
+
   el.form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (state.busy) return;
+    if (busy) return;
 
     var content = el.content.value.trim();
     var name = el.name.value.trim().slice(0, MAX_NAME);
 
     if (!content) {
-      el.errMsg.textContent = T('err.empty');
+      el.errMsg.textContent = TYF.T('err.empty');
       el.content.focus();
       return;
     }
     if (content.length > MAX_LEN) {
-      el.errMsg.textContent = T('err.long');
+      el.errMsg.textContent = TYF.T('err.long');
       return;
     }
 
-    state.busy = true;
+    busy = true;
     el.sendBtn.disabled = true;
-    el.sendBtn.textContent = T('submit.sending');
+    el.sendBtn.textContent = TYF.T('submit.sending');
     el.errMsg.textContent = '';
 
-    createReport(name, content, el.project.value, versionValue()).then(function (item) {
+    TYF.createReport(name, content, el.project.value, versionValue()).then(function (item) {
       el.form.classList.add('hidden');
       el.okPanel.classList.remove('hidden');
-      state.lastNo = item.no || 0;
-      el.okNo.textContent = T('ok.no') + '#' + pad(state.lastNo);
+      lastNo = (item && item.no) || 0;
+      el.okNo.textContent = TYF.T('ok.no') + '#' + TYF.pad(lastNo);
       el.name.value = '';
       el.content.value = '';
       el.version.value = '';
       el.versionText.value = '';
       el.counter.textContent = '0 / ' + MAX_LEN;
+      el.counter.classList.remove('warn');
     }).catch(function () {
-      el.errMsg.textContent = T('err.send');
+      el.errMsg.textContent = TYF.T('err.send');
     }).then(function () {
-      state.busy = false;
+      busy = false;
       el.sendBtn.disabled = false;
-      el.sendBtn.textContent = T('submit.send');
+      el.sendBtn.textContent = TYF.T('submit.send');
     });
   });
 
@@ -1337,126 +230,7 @@
     el.content.focus();
   });
 
-  el.backBtn.addEventListener('click', exitAdmin);
-
-  el.logoutBtn.addEventListener('click', function () {
-    clearSession();
-    el.list.textContent = '';
-    el.logList.textContent = '';
-    exitAdmin();
-    toast(T('admin.toastLogout'));
-  });
-
-  el.loginForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var mail = el.email.value.trim();
-    var pass = el.password.value;
-    if (!mail || !pass) {
-      el.loginErr.textContent = T('err.fill');
-      return;
-    }
-    el.loginBtn.disabled = true;
-    el.loginBtn.textContent = T('login.signing');
-    el.loginErr.textContent = '';
-    authLogin(mail, pass).then(function () {
-      el.password.value = '';
-      enterAdmin();
-    }).catch(function (err) {
-      var m = String(err && err.message || '');
-      el.loginErr.textContent = /invalid|credential|grant/i.test(m) ? T('err.bad') : (T('err.signin') + m);
-    }).then(function () {
-      el.loginBtn.disabled = false;
-      el.loginBtn.textContent = T('login.signin');
-    });
-  });
-
-  el.adminLink.addEventListener('click', function () {
-    if (state.token) {
-      enterAdmin();
-      return;
-    }
-    showLogin();
-  });
-
-  el.refreshBtn.addEventListener('click', function () {
-    el.refreshBtn.disabled = true;
-    loadReports().then(renderList).catch(function () {
-      toast(T('admin.toastRefreshFail'));
-    }).then(function () {
-      el.refreshBtn.disabled = false;
-    });
-    loadLogs().then(renderLogs).catch(function () {});
-  });
-
-  el.logRefresh.addEventListener('click', function () {
-    el.logRefresh.disabled = true;
-    loadLogs().then(renderLogs).catch(function () {
-      toast(T('admin.toastLogReadFail'));
-    }).then(function () {
-      el.logRefresh.disabled = false;
-    });
-  });
-
-  el.logDownload.addEventListener('click', function () {
-    var blob = new Blob([logText()], { type: 'text/plain;charset=utf-8' });
-    var d = new Date();
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'report-log-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-  });
-
-  el.project.addEventListener('change', syncVersion);
-
-  el.langBtn.addEventListener('click', function () {
-    setLang(lang === 'zh' ? 'en' : 'zh');
-  });
-
-  applyLang();
-  syncVersion();
-
-  detectMode().then(function () {
-    if (state.mode === 'server') loadReports().catch(function () {});
-    if (state.mode === 'cloud' && loadSession()) enterAdmin();
-  });
-})();
-</script>
-<audio id="uiSound" src="1.mp3" preload="auto"></audio>
-<script>
-(function () {
-  var SOUND = '1.mp3';
-  var sound = document.getElementById('uiSound');
-  var fallback = null;
-
-  function playClick() {
-    var a = sound;
-    if (!a) {
-      if (!fallback) fallback = new Audio(SOUND);
-      a = fallback;
-    }
-    try {
-      a.pause();
-      a.currentTime = 0;
-      var p = a.play();
-      if (p && p.catch) p.catch(function () {});
-    } catch (e) {}
-  }
-
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    if (t.closest('button, input[type="submit"], input[type="button"], input[type="reset"], [role="button"]')) playClick();
-  }, true);
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    var t = e.target;
-    if (!t || !t.closest) return;
-    if (t.closest('button, [role="button"]')) playClick();
-  }, true);
+  TYF.detectMode();
 })();
 </script>
 </body>
