@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin sign in · Problem Reports</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="alternate icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-logo" aria-hidden="true"><img src="../favicon.png" alt="" width="26" height="26"></span>
+    <span class="brand-text" id="brandText">Problem Reports</span>
+  </div>
+  <div class="top-right">
+    <span id="modeBadge" class="badge"><span class="pip"></span><span id="modeText">Connecting</span></span>
+    <button id="langBtn" class="adminlink langbtn" type="button">中文</button>
+    <a id="adminBack" class="adminlink" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 6l-6 6 6 6"></path>
+      </svg>
+      <span data-i18n="nav.back">Back to form</span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section id="viewLogin">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div class="auth-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="10" rx="2.4"></rect>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            <circle cx="12" cy="15" r="1.2"></circle>
+          </svg>
+        </div>
+        <h1 class="auth-title" data-i18n="login.title">Admin sign in</h1>
+        <p class="auth-sub" data-i18n="login.sub">Site owner only. Use the admin account to open the desk.</p>
+        <form id="loginForm" novalidate>
+          <label class="auth-field" for="email">
+            <span class="field-label" data-i18n="login.email">Email</span>
+            <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
+          </label>
+          <label class="auth-field" for="password">
+            <span class="field-label" data-i18n="login.pass">Password</span>
+            <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+          </label>
+          <button id="loginBtn" class="primary auth-submit" type="submit" data-i18n="login.signin">Sign in</button>
+          <p id="loginErr" class="err auth-err" role="alert"></p>
+        </form>
+        <p id="loginState" class="auth-load hidden"></p>
+        <p class="auth-note" data-i18n="login.note">Only the site owner holds an account. Anyone else sees nothing behind this page.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<audio id="uiSound" src="../1.mp3" preload="auto"></audio>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  var TYF = window.TYF;
+  var NEXT = '../admin/';
+
+  var el = {
+    form: document.getElementById('loginForm'),
+    email: document.getElementById('email'),
+    password: document.getElementById('password'),
+    btn: document.getElementById('loginBtn'),
+    err: document.getElementById('loginErr'),
+    state: document.getElementById('loginState')
+  };
+
+  var checking = false;
+  var state = '';
+
+  function setState(key) {
+    state = key || '';
+    el.state.textContent = state ? TYF.T(state) : '';
+    el.state.classList.toggle('hidden', !state);
+  }
+
+  function setBusy(on) {
+    checking = on;
+    el.btn.disabled = on;
+    el.btn.textContent = on ? TYF.T('login.signing') : TYF.T('login.signin');
+  }
+
+  function go() {
+    location.replace(NEXT);
+  }
+
+  function fail(msg) {
+    el.err.textContent = msg;
+  }
+
+  function openDesk(verifyOnly) {
+    return TYF.isAdmin().then(function (ok) {
+      if (!ok) {
+        TYF.authLogout();
+        if (verifyOnly) {
+          setState('');
+          return;
+        }
+        fail(TYF.T('err.notAdmin'));
+        setBusy(false);
+        return;
+      }
+      go();
+    }).catch(function (err) {
+      var m = String(err && err.message || '');
+      if (/HTTP 404/.test(m)) {
+        go();
+        return;
+      }
+      TYF.clearSession();
+      if (verifyOnly) {
+        setState('');
+        return;
+      }
+      fail(/SESSION_EXPIRED/.test(m) ? TYF.T('err.bad') : (TYF.T('err.signin') + m));
+      setBusy(false);
+    });
+  }
+
+  TYF.onLang(function () {
+    if (state) el.state.textContent = TYF.T(state);
+    el.btn.textContent = checking ? TYF.T('login.signing') : TYF.T('login.signin');
+  });
+  TYF.applyLang();
+  TYF.bindLang();
+  TYF.bindSound();
+  TYF.detectMode();
+
+  el.form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (checking) return;
+
+    var mail = el.email.value.trim();
+    var pass = el.password.value;
+    if (!mail || !pass) {
+      fail(TYF.T('err.fill'));
+      return;
+    }
+
+    el.err.textContent = '';
+    setBusy(true);
+    setState('login.checking');
+
+    TYF.authLogin(mail, pass).then(function () {
+      setState('login.checking');
+      el.password.value = '';
+      return openDesk(false);
+    }).catch(function (err) {
+      var m = String(err && err.message || '');
+      fail(/invalid|credential|grant/i.test(m) ? TYF.T('err.bad') : (TYF.T('err.signin') + m));
+      setState('');
+      setBusy(false);
+    });
+  });
+
+  if (TYF.loadSession()) {
+    setState('login.already');
+    openDesk(true);
+  } else {
+    var q = (location.search || '').replace(/^\?/, '');
+    if (/(^|&)denied=1(&|$)/.test(q)) fail(TYF.T('gate.denied'));
+    try { el.email.focus(); } catch (err) {}
+  }
+})();
+</script>
+</body>
+</html>
